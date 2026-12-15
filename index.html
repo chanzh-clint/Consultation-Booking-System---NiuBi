@@ -56,12 +56,16 @@ header{
 }
 .brand{display:flex;align-items:center;gap:14px;margin-right:auto}
 .logo{
-  width:42px;height:42px;
-  border:2px solid var(--gold);
-  color:var(--gold);
-  display:grid;place-items:center;
-  font:700 22px var(--serif);
-  background:rgba(245,183,0,.08);
+  height:44px;
+  width:auto;
+  display:flex;
+  align-items:center;
+}
+.logo img{
+  height:100%;
+  width:auto;
+  object-fit:contain;
+  display:block;
 }
 .brand h1{margin:0;font:700 21px/1.15 var(--serif);letter-spacing:.2px}
 .brand p{margin:2px 0 0;font-size:12.5px;color:#c7d7f7}
@@ -353,7 +357,9 @@ footer{
 <header>
   <div class="bar">
     <div class="brand">
-      <div class="logo">C</div>
+      <div class="logo">
+  <img src="uum-logo.png" alt="Universiti Utara Malaysia Logo">
+</div>
       <div>
         <h1>Consultation Desk</h1>
         <p id="t-sub">Academic consultation booking</p>
