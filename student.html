@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Dashboard – Consultation Booking</title>
+<style>
+:root{
+  --side:#212857; --navy:#212857; --blue:#1d4ed8; --sky:#dbeafe; --paper:#f5f8ff;
+  --ink:#0d1b3e; --muted:#51618a; --line:#d5e1f5;
+  --gold:#f2b705; --gold-d:#8a6200; --gold-s:#fff3c4;
+  --green:#15803d; --green-s:#e3f6e8; --red:#b91c1c; --red-s:#fdeaea; --grey:#475569; --grey-s:#e8edf5;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sw:296px; --hh:76px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);
+  background:
+    radial-gradient(620px 460px at 12% 18%, rgba(147,197,253,.52), transparent 68%),
+    radial-gradient(560px 420px at 88% 12%, rgba(253,224,71,.28), transparent 65%),
+    radial-gradient(700px 520px at 78% 84%, rgba(165,180,252,.42), transparent 70%),
+    radial-gradient(520px 380px at 22% 86%, rgba(186,230,253,.55), transparent 68%),
+    linear-gradient(145deg,#eef5ff 0%,#e6efff 48%,#f2f6ff 100%);
+  background-attachment:fixed;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{border:0;border-radius:3px;padding:9px 18px;font-weight:600;cursor:pointer;transition:background .15s,box-shadow .15s,transform .15s}
+.btn:active{transform:translateY(1px)}.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-gold{background:var(--gold);color:#2b1f00}.btn-gold:hover{background:#ffcb2e;box-shadow:0 3px 0 var(--gold-d)}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:var(--navy)}
+.btn-line{background:#fff;color:var(--blue);border:1.5px solid var(--line)}.btn-line:hover{border-color:var(--blue)}
+.btn-danger{background:#fff;color:var(--red);border:1.5px solid #f3bcbc}.btn-danger:hover{background:var(--red-s);border-color:var(--red)}
+
+/* Pulse to confirm button design */
+.btn-pulse{--pulse:29,78,216;position:relative;overflow:visible;animation:confirmPulse 2.2s cubic-bezier(.22,1,.36,1) infinite}
+.btn-danger.btn-pulse{--pulse:185,28,28}
+.btn-pulse:hover,.btn-pulse:focus-visible,.btn-pulse:active{animation-play-state:paused}
+.btn-pulse[disabled]{animation:none;box-shadow:none}
+@keyframes confirmPulse{
+  0%{box-shadow:0 0 0 0 rgba(var(--pulse),.55)}
+  70%{box-shadow:0 0 0 10px rgba(var(--pulse),0)}
+  100%{box-shadow:0 0 0 0 rgba(var(--pulse),0)}
+}
+
+/* Top Masthead & Sidebar */
+.mast{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--side);color:#fff;border-bottom:4px solid var(--gold);z-index:30;display:flex;align-items:center;gap:18px;padding:0 24px}
+.mast-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.btn-mast{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45);padding:7px 14px;font-size:13.5px}.btn-mast:hover{background:rgba(255,255,255,.14);border-color:var(--gold)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.mark{width:42px;height:42px;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:700 23px var(--serif);flex:none}
+.brand h1{margin:0;font:700 21px/1.1 var(--serif);color:#fff}.brand p{margin:2px 0 0;font-size:12.5px;color:#aab6e8}
+.user{display:flex;align-items:center;gap:10px;padding-right:16px;border-right:1px solid rgba(255,255,255,.25)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.user b{display:block;font-size:14px;line-height:1.2;color:#fff}.user small{color:#aab6e8;font-size:12px}
+.lang{display:inline-flex;border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:2px}
+.lang button{border:0;background:transparent;color:#fff;font-weight:700;font-size:13px;padding:4px 14px;border-radius:999px;cursor:pointer;transition:background .15s}
+.lang button:hover{background:rgba(255,255,255,.14)}.lang button[aria-pressed=true]{background:var(--gold);color:#2b1f00}
+.side{position:fixed;top:var(--hh);bottom:0;left:0;width:var(--sw);background:var(--side);color:#e6ebff;display:flex;flex-direction:column;border-right:4px solid var(--gold);z-index:20;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .25s}
+body.home-bg .side{transform:translateX(-100%);opacity:0;pointer-events:none}
+.side-scroll{flex:1;overflow:auto;padding:6px 20px}
+.acc{border-bottom:1px solid rgba(255,255,255,.12)}
+.acc-h{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:14px 0;font:700 16px var(--serif);cursor:pointer;text-align:left}
+.acc-h:hover{color:var(--gold)}
+.chev{color:var(--gold);font:700 16px var(--sans);display:inline-block;transition:transform .2s;width:12px}
+.acc.open .chev{transform:rotate(90deg)}
+.ind{width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:auto}
+.acc-b{display:none;padding:0 0 16px 22px}.acc.open .acc-b{display:block}
+.sc-row{display:flex;flex-wrap:wrap;gap:6px}
+.sc{border:1.5px solid rgba(255,255,255,.28);background:transparent;color:#dfe6ff;border-radius:3px;padding:5px 11px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;text-align:left}
+.sc:hover{border-color:var(--gold);color:#fff}.sc.on{background:var(--gold);border-color:var(--gold);color:#2b1f00}
+.sc small{margin-left:6px;opacity:.7}
+.lbl{display:block;font-size:12.5px;color:#aab6e8;margin:12px 0 5px}
+.side input[type=time]{width:100%;padding:8px 10px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#fff;border-radius:3px;color-scheme:dark}
+.none{font-size:13.5px;color:#aab6e8;margin:0}
+.hint-s{font-size:13px;color:#aab6e8;margin:8px 0 0}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-h b{font:700 14.5px var(--serif);color:#fff}
+.cal-h button{background:rgba(255,255,255,.1);border:0;color:#fff;width:26px;height:26px;border-radius:3px;cursor:pointer;font-weight:700}.cal-h button:hover{background:var(--gold);color:#2b1f00}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.wd{font-size:11.5px;color:#aab6e8;padding:2px 0}
+.cd{position:relative;height:31px;border:1.5px solid transparent;background:none;color:#e6ebff;border-radius:3px;font-size:13px;cursor:pointer;padding:0}
+.cd:hover{background:rgba(255,255,255,.14)}
+.cd.today{border-color:var(--gold);color:var(--gold);font-weight:700}
+.cd.sel{background:var(--gold);color:#2b1f00;font-weight:700}
+.cd i{position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--gold)}
+.cd.sel i{background:var(--navy)}
+.side-act{padding:12px 20px;display:grid;gap:8px;border-top:1px solid rgba(255,255,255,.14)}
+.side-act .btn{width:100%}
+.btn-clear{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}.btn-clear:hover{background:rgba(255,255,255,.12);border-color:#fff}
+
+/* Main */
+.main{margin-left:var(--sw);padding-top:var(--hh);min-height:100vh;overflow-x:clip;transition:margin-left .3s cubic-bezier(.22,1,.36,1)}
+body.home-bg .main{margin-left:0}
+.content{max-width:960px;margin:0 auto;padding:0 28px}
+body.home-bg .content{max-width:1160px}
+.nav{background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(213,225,245,.9);position:relative;z-index:25}
+.nav .content{display:flex;align-items:center;gap:30px}
+.nav-tabs{display:flex;gap:30px}
+.tab{border:0;background:none;padding:15px 0 12px;font:600 16px var(--sans);color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;display:flex;align-items:center;gap:8px;transition:color .15s,border-color .15s}
+.tab:hover{color:var(--blue)}.tab[aria-selected=true]{color:var(--navy);border-bottom-color:var(--gold)}
+.count{background:var(--navy);color:#fff;border-radius:999px;font-size:12px;font-weight:700;min-width:22px;padding:1px 7px;text-align:center}
+.tab[aria-selected=true] .count{background:var(--gold);color:#2b1f00}
+
+/* Origin-Aware Information (Updates) Menu */
+.info-wrap{margin-left:auto;position:relative}
+.info-btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.info-btn:hover{border-color:var(--blue);background:var(--paper)}
+.info-btn[aria-expanded=true]{border-color:var(--gold);background:var(--gold-s);box-shadow:0 0 0 3px rgba(242,183,5,.2)}
+.info-btn svg{color:var(--blue);flex:none}
+.info-badge{background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:19px;height:19px;padding:0 5px;display:inline-grid;place-items:center;line-height:1}
+.info-badge.pulse{animation:badgePulse 1.6s infinite}
+@keyframes badgePulse{
+  0%{transform:scale(1);box-shadow:0 0 0 0 rgba(185,28,28,.65)}
+  60%{transform:scale(1.12);box-shadow:0 0 0 7px rgba(185,28,28,0)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(185,28,28,0)}
+}
+.origin-menu{
+  position:absolute;top:calc(100% + 10px);right:0;width:360px;max-width:calc(100vw - 32px);
+  background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:6px;
+  box-shadow:0 18px 40px rgba(13,27,62,.18);
+  transform-origin:top right;
+  opacity:0;transform:scale(.9) translateY(-8px);
+  pointer-events:none;
+  transition:opacity .22s cubic-bezier(.16,1,.3,1),transform .22s cubic-bezier(.16,1,.3,1);
+  z-index:45;overflow:hidden;
+}
+.origin-menu.open{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
+.om-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--paper)}
+.om-head b{font:700 15px var(--serif);color:var(--navy)}
+.om-acts{display:flex;gap:10px}
+.om-link{border:0;background:none;color:var(--blue);font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:3px}
+.om-link:hover{background:var(--sky)}
+.om-list{max-height:330px;overflow:auto}
+.om-item{display:flex;gap:11px;padding:12px 16px;border-top:1px solid var(--line);font-size:13.5px;transition:background .15s}
+.om-item:first-child{border-top:0}
+.om-item.unread{background:#f4f7ff}
+.om-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:6px;flex:none}
+.om-dot.t-Approved{background:var(--green)}
+.om-dot.t-Rejected,.om-dot.t-Canceled{background:var(--red)}
+.om-dot.t-Reminder{background:var(--gold)}
+.om-dot.t-Read{background:#cbd5e1}
+.om-txt{flex:1;min-width:0}
+.om-txt p{margin:0;color:var(--ink);line-height:1.4}
+.om-txt small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.om-empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13.5px}
+
+/* ---------- HOME PAGE (Glassmorphism Dashboard) ---------- */
+.home-wrap{padding-top:30px;padding-bottom:24px}
+.home-welcome{margin:0 0 24px;font:700 clamp(26px,3.6vw,38px)/1.18 var(--serif);color:var(--navy);letter-spacing:-.4px}
+.dyn-u{
+  display:inline-block;
+  border-bottom:3px solid var(--gold);
+  padding:0 4px 2px;
+  color:var(--blue);
+}
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+
+/* Transparent frosted glass card */
+.glass{
+  background:linear-gradient(145deg,rgba(255,255,255,.56),rgba(255,255,255,.30));
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1.5px solid rgba(255,255,255,.78);
+  border-radius:26px;
+  box-shadow:
+    0 18px 42px rgba(33,40,87,.12),
+    inset 0 1px 0 rgba(255,255,255,.92),
+    inset 0 -1px 0 rgba(255,255,255,.35);
+}
+
+/* Display Update Carousel: locked 320px, layered glass background themed per category */
+.update-card{
+  --ucol:#0369a1;
+  --ucol-rgb:3,105,161;
+  --ucol-glow:rgba(14,165,233,.21);
+  position:relative;
+  height:320px;
+  min-height:320px;
+  max-height:320px;
+  contain:inline-size;
+  padding:28px 76px 46px;
+  display:flex;
+  align-items:stretch;
+  overflow:hidden;
+  border-radius:30px;
+  background:linear-gradient(135deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.52) 46%,rgba(255,255,255,.70) 100%);
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:
+    0 26px 54px rgba(33,40,87,.13),
+    0 6px 16px rgba(33,40,87,.06),
+    0 0 0 1px rgba(var(--ucol-rgb),.10),
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 0 -22px 38px -26px rgba(var(--ucol-rgb),.22);
+  transition:box-shadow .3s ease,border-color .3s ease;
+}
+.update-card:hover{
+  border-color:#fff;
+  box-shadow:
+    0 34px 64px rgba(33,40,87,.18),
+    0 10px 22px rgba(33,40,87,.08),
+    0 0 0 1px rgba(var(--ucol-rgb),.18),
+    inset 0 1.5px 0 #fff,
+    inset 0 -22px 38px -22px rgba(var(--ucol-rgb),.30);
+}
+.update-card[data-kind="reminder"]{--ucol:#b45309;--ucol-rgb:180,83,9;--ucol-glow:rgba(245,158,11,.22)}
+.update-card[data-kind="approved"]{--ucol:#15803d;--ucol-rgb:21,128,61;--ucol-glow:rgba(22,163,74,.20)}
+.update-card[data-kind="soon"]{--ucol:#6d28d9;--ucol-rgb:109,40,217;--ucol-glow:rgba(124,58,237,.19)}
+.update-card[data-kind="open"]{--ucol:#0369a1;--ucol-rgb:3,105,161;--ucol-glow:rgba(14,165,233,.21)}
+
+/* background layers, all strictly behind .upd-viewport (z-index:1) */
+.update-card::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(480px 260px at 6% -10%, rgba(var(--ucol-rgb),.22), transparent 70%),
+    radial-gradient(400px 250px at 104% 112%, var(--ucol-glow), transparent 68%),
+    radial-gradient(240px 150px at 60% 6%, rgba(255,255,255,.60), transparent 72%);
+}
+.update-card::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;width:58%;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(var(--ucol-rgb),.20) 1.3px,transparent 1.7px);
+  background-size:17px 17px;
+  -webkit-mask-image:linear-gradient(115deg,transparent 28%,#000 100%);
+  mask-image:linear-gradient(115deg,transparent 28%,#000 100%);
+}
+.upd-bg{position:absolute;inset:0;z-index:0;pointer-events:none;color:var(--ucol);transition:color .5s ease}
+.upd-bg svg{display:block;width:100%;height:100%}
+.upd-bg .wm{opacity:0;transition:opacity .5s ease}
+.update-card[data-kind="reminder"] .wm-reminder,
+.update-card[data-kind="approved"] .wm-approved,
+.update-card[data-kind="soon"] .wm-soon,
+.update-card[data-kind="open"] .wm-open{opacity:.24}
+.upd-bg .ring{transform-box:fill-box;transform-origin:center;animation:updSpin 70s linear infinite}
+.upd-bg .wave1{animation:updWave 11s ease-in-out infinite alternate}
+.upd-bg .wave2{animation:updWave 15s ease-in-out -4s infinite alternate-reverse}
+.update-card.swap::before,.update-card.swap .upd-bg{animation:updBgIn .65s ease both}
+@keyframes updSpin{to{transform:rotate(360deg)}}
+@keyframes updWave{from{transform:translateX(-22px)}to{transform:translateX(22px)}}
+@keyframes updBgIn{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .update-card::before,.update-card::after,.update-card .upd-bg,.update-card .upd-bg *{animation:none!important;transition:none!important}
+}
+
+.upd-viewport{position:relative;z-index:1;width:100%;height:100%;overflow:hidden;display:flex}
+.upd-slide{
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  height:100%;width:100%;
+  cursor:pointer;text-align:left;background:none;border:0;padding:0;color:inherit;
+}
+.upd-slide:hover .upd-cta{transform:translateX(6px)}
+.upd-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.upd-topic{
+  margin:0;
+  font:700 clamp(26px,3vw,34px)/1.1 var(--serif);
+  letter-spacing:-.5px;
+  color:var(--ucol);
+  text-shadow:0 1px 0 rgba(255,255,255,.75);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:color .28s ease;
+}
+.upd-idx{
+  flex:none;
+  padding:3px 11px;border-radius:999px;
+  background:rgba(255,255,255,.68);
+  border:1px solid rgba(var(--ucol-rgb),.20);
+  font-size:12px;font-weight:700;letter-spacing:.6px;
+  color:rgba(33,40,87,.78);
+  font-variant-numeric:tabular-nums;
+}
+.upd-info{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:4px 0}
+.upd-title{
+  margin:0;
+  font:700 20px/1.3 var(--sans);
+  color:var(--navy);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.upd-desc{
+  margin:0;
+  color:#44547a;
+  font-size:15px;line-height:1.5;
+  max-width:56ch;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.upd-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.upd-m{
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  padding:5px 12px;border-radius:999px;
+  background:rgba(255,255,255,.68);
+  border:1px solid rgba(var(--ucol-rgb),.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  font-size:12.5px;font-weight:700;color:var(--navy);
+}
+.upd-m svg{color:var(--ucol);flex:none}
+.upd-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:22px;
+  padding-top:12px;border-top:1px solid rgba(var(--ucol-rgb),.16);
+}
+.upd-cta{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:14px;font-weight:700;color:var(--ucol);
+  transition:transform .22s cubic-bezier(.22,1,.36,1);
+}
+.upd-arr{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:44px;height:44px;border-radius:15px;
+  border:1.5px solid rgba(255,255,255,.95);
+  background:linear-gradient(150deg,rgba(255,255,255,.96),rgba(255,255,255,.66));
+  color:var(--navy);display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 8px 18px rgba(33,40,87,.13),0 0 0 1px rgba(var(--ucol-rgb),.12),inset 0 1px 0 #fff;
+  transition:background .15s,color .15s,transform .15s,box-shadow .2s,opacity .15s;z-index:2;
+}
+.upd-arr:hover:not(:disabled){
+  color:var(--ucol);background:#fff;transform:translateY(-50%) scale(1.08);
+  box-shadow:0 12px 26px rgba(33,40,87,.20),0 0 0 4px rgba(var(--ucol-rgb),.14),inset 0 1px 0 #fff;
+}
+.upd-arr:active:not(:disabled){transform:translateY(-50%) scale(.97)}
+.upd-arr:disabled{opacity:.3;cursor:default}
+.upd-arr.prev{left:16px}.upd-arr.next{right:16px}
+.upd-dots{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:2}
+.upd-dot{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(33,40,87,.24);cursor:pointer;transition:width .28s cubic-bezier(.22,1,.36,1),background .2s,box-shadow .2s}
+.upd-dot:hover{background:rgba(33,40,87,.42)}
+.upd-dot.on{width:26px;background:var(--ucol);box-shadow:0 0 0 3px rgba(var(--ucol-rgb),.16)}
+.upd-bar{position:absolute;left:0;bottom:0;height:3.5px;width:0;background:linear-gradient(90deg,var(--ucol),var(--gold));border-radius:0 3px 3px 0;box-shadow:0 0 10px rgba(var(--ucol-rgb),.45);z-index:2}
+.upd-bar.run{animation:updProgress 6s linear forwards}
+.update-card:hover .upd-bar.run{animation-play-state:paused}
+@keyframes updProgress{from{width:0}to{width:100%}}
+
+/* Request Progress (transparent frosted glass, red dot top-right) */
+.home-sec-h{margin:26px 0 14px;font:700 18px var(--sans);color:var(--navy)}
+.prog-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:center}
+.prog-card{
+  --pcol-rgb:33,40,87;
+  position:relative;
+  height:66px;
+  border:1.5px solid rgba(255,255,255,.84);
+  border-radius:999px;
+  padding:0 22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.48) 0%,rgba(255,255,255,.12) 52%,rgba(255,255,255,.22) 100%);
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  color:var(--navy);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:
+    0 12px 26px rgba(33,40,87,.10),
+    0 2px 6px rgba(33,40,87,.05),
+    inset 0 1.5px 0 rgba(255,255,255,.94),
+    inset 0 -1px 0 rgba(255,255,255,.40);
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s cubic-bezier(.22,1,.36,1),border-color .2s,background .22s,color .2s;
+  transform-origin:center;
+}
+.prog-card[data-jump="Pending"]{--pcol-rgb:180,83,9}
+.prog-card[data-jump="Approved"]{--pcol-rgb:21,128,61}
+.prog-card[data-jump="Rejected"]{--pcol-rgb:185,28,28}
+.prog-card:hover,.prog-card:focus-visible{
+  transform:scale(1.09);
+  z-index:3;
+  border-color:rgba(255,255,255,.98);
+  color:rgb(var(--pcol-rgb));
+  background:linear-gradient(180deg,rgba(255,255,255,.64) 0%,rgba(var(--pcol-rgb),.08) 56%,rgba(255,255,255,.32) 100%);
+  box-shadow:
+    0 18px 34px rgba(var(--pcol-rgb),.18),
+    0 4px 10px rgba(33,40,87,.08),
+    inset 0 1.5px 0 #fff,
+    inset 0 -1px 0 rgba(255,255,255,.62);
+}
+.prog-card b{font:700 17.5px var(--sans);letter-spacing:-.2px}
+.prog-dot{
+  position:absolute;top:-4px;right:12px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--red);border:2.5px solid #fff;
+  box-shadow:0 3px 10px rgba(185,28,28,.45);
+  animation:badgePulse 1.8s infinite;
+  z-index:2;
+}
+
+/* Schedule Column (Glass Calendar + Liquid Date Slide + Event Box) */
+.sched-col .home-sec-h{margin-top:0}
+.hcal-box{padding:20px 18px 18px}
+.hcal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hcal-head b{font:700 16px var(--serif);color:var(--navy)}
+.hcal-head button{
+  width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,.85);
+  background:rgba(255,255,255,.68);color:var(--navy);font-weight:700;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.hcal-head button:hover{background:var(--navy);color:#fff}
+.hcal-grid{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.hcal-liquid,.hcal-liquid-trail{
+  position:absolute;top:0;left:0;
+  border-radius:10px;
+  pointer-events:none;
+  z-index:0;
+  opacity:0;
+  will-change:transform,width,height,border-radius,opacity;
+}
+.hcal-liquid{
+  background:linear-gradient(145deg,#2b3570 0%,var(--navy) 58%,#1d4ed8 100%);
+  box-shadow:
+    0 8px 18px rgba(33,40,87,.30),
+    inset 0 1.5px 0 rgba(255,255,255,.32),
+    inset 0 -2px 4px rgba(13,27,62,.35);
+}
+.hcal-liquid-trail{
+  background:linear-gradient(145deg,rgba(29,78,216,.48),rgba(33,40,87,.60));
+  filter:blur(1.5px);
+}
+.hcal-wd{font-size:11.5px;font-weight:700;color:var(--muted);padding:4px 0}
+.hcal-d{
+  position:relative;z-index:1;height:36px;border-radius:10px;border:1.5px solid transparent;
+  background:transparent;color:var(--navy);font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:background .15s,border-color .15s,color .26s ease,transform .15s;
+}
+.hcal-d:hover{background:rgba(255,255,255,.72)}
+.hcal-d.today{border-color:var(--gold);color:var(--gold-d);font-weight:700}
+.hcal-d.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.hcal-grid.has-liquid .hcal-d.sel,
+.hcal-grid.has-liquid .hcal-d.sel:hover{background:transparent;border-color:transparent;color:#fff}
+.hcal-grid.has-liquid .hcal-d.sel.today{border-color:rgba(242,183,5,.85)}
+.hcal-d i{
+  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:6px;height:6px;border-radius:50%;background:var(--green);
+  transition:background .25s ease;
+}
+.hcal-d.sel i{background:var(--gold)}
+
+.hcal-date-lbl{margin:16px 0 8px;font:700 14.5px var(--sans);color:var(--navy)}
+.hevent-box{padding:14px 18px;border-radius:20px;display:grid;gap:8px}
+.hevent-item{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.58);border-left:4px solid var(--green);font-size:13.5px}
+.hevent-item b{display:block;color:var(--navy)}
+.hevent-item small{color:var(--muted);display:block;margin-top:2px}
+.hevent-empty{margin:0;font-size:13.5px;color:var(--muted);font-style:italic}
+
+.hero{display:grid;grid-template-columns:1fr 240px;gap:36px;padding-top:30px;padding-bottom:22px;align-items:end}
+.hero h2{margin:0 0 10px;font:700 clamp(28px,4vw,42px)/1.08 var(--serif);color:var(--navy);letter-spacing:-.4px}
+.hero p{margin:0;max-width:56ch;font:18px/1.55 var(--serif);color:var(--muted)}
+.glance{border-left:3px solid var(--gold);padding-left:18px}
+.glance h3{margin:0 0 8px;font:700 16px var(--serif);color:var(--navy)}
+.glance ul{list-style:none;margin:0;padding:0}
+.glance li{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.glance li:first-child{border-top:0}.glance b{font:700 20px var(--serif);color:var(--blue)}
+.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding-bottom:12px}
+.search{flex:1 1 280px;position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;padding:10px 12px 10px 38px;border:1.5px solid var(--line);border-radius:3px;background:#fff}
+.search input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.15)}
+.showrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.showing{font-size:13.5px;color:var(--muted);margin:0}
+.vsw{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:3px;overflow:hidden}
+.vsw button{display:flex;align-items:center;gap:6px;border:0;background:#fff;color:var(--muted);padding:6px 13px;font-weight:600;font-size:13.5px;cursor:pointer;transition:background .15s,color .15s}
+.vsw button+button{border-left:1.5px solid var(--line)}
+.vsw button:hover{background:var(--paper);color:var(--blue)}
+.vsw button[aria-pressed=true]{background:var(--navy);color:#fff}
+.list{background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy)}
+.entry{display:grid;grid-template-columns:86px 1fr auto;gap:24px;padding:22px 26px;border-top:1px solid var(--line);transition:background .15s,box-shadow .15s}
+.entry:hover{background:#f7faff;box-shadow:inset 4px 0 0 var(--gold)}
+.dt{border-top:3px solid var(--gold);padding-top:8px;align-self:start}
+.dt b{display:block;font:700 40px/1 var(--serif);color:var(--navy)}
+.dt span{display:block;font-weight:700;color:var(--blue);margin-top:2px}.dt i{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}
+.entry.s-Approved .dt{border-top-color:var(--green)}.entry.s-Rejected .dt{border-top-color:var(--red)}.entry.s-Canceled .dt{border-top-color:#94a3b8}
+.bd h3{margin:0;font:700 21px/1.25 var(--serif)}
+.tag{display:inline-block;margin-left:8px;vertical-align:middle;font:700 11.5px var(--sans);background:var(--gold-s);color:var(--gold-d);border:1px solid #e6c04d;padding:1px 8px;border-radius:2px}
+.bd .sub{margin:2px 0 12px;color:var(--blue);font-weight:600}
+.facts{display:flex;gap:30px;flex-wrap:wrap;margin:0}
+.facts div{border-left:2px solid var(--line);padding-left:10px}
+.facts dt{font-size:12.5px;color:var(--muted)}.facts dd{margin:0;font-weight:600}
+.mode::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;background:var(--gold)}
+.mode.m-online::before{background:var(--blue)}
+.act{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:12px}
+.act-btns{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;min-width:152px}
+.stamp{border:1.5px solid;padding:3px 12px;font-weight:700;font-size:13.5px;border-radius:2px}
+.s-Pending .stamp{color:var(--gold-d);background:var(--gold-s);border-color:#e6c04d}
+.s-Approved .stamp{color:var(--green);background:var(--green-s);border-color:#8fd3a3}
+.s-Rejected .stamp{color:var(--red);background:var(--red-s);border-color:#efa3a3}
+.s-Canceled .stamp{color:var(--grey);background:var(--grey-s);border-color:#c0cbdb}
+
+/* Remind Me Button & Bell Ring + Bling Animation */
+.btn-remind{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fff;color:var(--gold-d);border:1.5px solid #e6c04d;padding:8px 14px;overflow:visible}
+.btn-remind:hover{background:var(--gold-s);border-color:var(--gold)}
+.btn-remind.on{background:var(--gold);color:#2b1f00;border-color:var(--gold-d)}
+.btn-remind svg{transform-origin:50% 10%;flex:none}
+.btn-remind.bling::after{
+  content:"";position:absolute;inset:-4px;border-radius:5px;
+  border:2px solid var(--gold);opacity:0;pointer-events:none;
+  animation:blingPulse .65s ease-out;
+}
+.btn-remind.bling svg{animation:bellTickle .65s ease-in-out}
+.btn-remind.bling .spark{animation:sparkPop .65s ease-out}
+.spark{position:absolute;top:-5px;right:-5px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px 3px rgba(242,183,5,.8);opacity:0;pointer-events:none}
+@keyframes bellTickle{
+  0%{transform:rotate(0) scale(1)}
+  15%{transform:rotate(22deg) scale(1.12)}
+  30%{transform:rotate(-20deg) scale(1.14)}
+  45%{transform:rotate(16deg) scale(1.1)}
+  60%{transform:rotate(-12deg) scale(1.06)}
+  75%{transform:rotate(6deg) scale(1.02)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes blingPulse{
+  0%{opacity:.95;transform:scale(.95);box-shadow:0 0 0 0 rgba(242,183,5,.6)}
+  60%{opacity:.5;transform:scale(1.12);box-shadow:0 0 18px 4px rgba(242,183,5,.4)}
+  100%{opacity:0;transform:scale(1.22);box-shadow:0 0 0 0 rgba(242,183,5,0)}
+}
+@keyframes sparkPop{
+  0%{opacity:0;transform:scale(.2)}
+  35%{opacity:1;transform:scale(1.25)}
+  100%{opacity:0;transform:scale(1.9)}
+}
+
+.topic{margin:14px 0 0;padding:2px 0 2px 14px;border-left:3px solid var(--sky);font:italic 16px/1.45 var(--serif)}
+.topic span{font:600 13px var(--sans);font-style:normal;color:var(--muted);margin-right:6px}
+.note{margin-top:14px;padding:11px 14px;border-left:4px solid;font-size:14.5px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.note.ok{background:var(--green-s);border-color:var(--green);color:#14532d}.note.no{background:var(--red-s);border-color:var(--red);color:#7f1d1d}
+.note a{color:var(--blue);font-weight:600;word-break:break-all}.note .btn{padding:4px 12px;font-size:13px}
+.when{font-size:12.5px;color:var(--muted);margin-top:12px}
+.empty{padding:54px 20px;text-align:center;color:var(--muted)}
+.empty h3{margin:0 0 6px;font:700 22px var(--serif);color:var(--navy)}
+.foot{max-width:960px;margin:34px auto 50px;padding:16px 28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+body.home-bg .foot{max-width:1160px;border-top-color:rgba(33,40,87,.12)}
+
+/* Card view */
+.list.cards{background:none;border:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.list.cards .entry{display:flex;flex-direction:column;gap:14px;padding:18px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);transition:transform .18s,box-shadow .18s}
+.list.cards .entry:hover{background:#fff;transform:translateY(-3px);box-shadow:0 10px 24px rgba(33,40,87,.14)}
+.list.cards .dt{display:inline-flex;align-self:flex-start;align-items:baseline;gap:6px;padding:5px 12px;border-top:0;border-left:4px solid var(--gold);background:var(--gold-s)}
+.list.cards .dt b{font-size:22px}.list.cards .dt span{margin:0}.list.cards .dt i{font-size:13px}
+.list.cards .entry.s-Approved .dt{border-left-color:var(--green)}
+.list.cards .entry.s-Rejected .dt{border-left-color:var(--red)}
+.list.cards .entry.s-Canceled .dt{border-left-color:#94a3b8}
+.list.cards .bd{flex:1}.list.cards .bd .sub{margin-bottom:10px}
+.list.cards .act{flex-direction:column;align-items:stretch;justify-content:flex-start;margin-top:auto}
+.list.cards .act .stamp{align-self:flex-start}
+.list.cards .act>span:empty{display:none}
+.list.cards .act .btn-gold{width:100%}
+.list.cards .empty{grid-column:1/-1;background:#fff;border:1px solid var(--line)}
+
+/* Glide pills (tabs, segmented controls, sidebar chip groups) */
+.glide{position:absolute;left:0;top:0;z-index:0;pointer-events:none;background:var(--navy);transition:transform .34s cubic-bezier(.65,0,.35,1),width .34s cubic-bezier(.65,0,.35,1),height .34s cubic-bezier(.65,0,.35,1);will-change:transform,width,height}
+.glide.gold{background:var(--gold)}
+.glide.line{background:var(--gold);border-radius:3px 3px 0 0}
+.glide-on{position:relative}
+.glide-on>.tab,.glide-on>button{position:relative;z-index:1}
+.nav-tabs.glide-on .tab[aria-selected=true]{border-bottom-color:transparent}
+.vsw.glide-on,.seg.glide-on{background:#fff}
+.vsw.glide-on button,.seg.glide-on button{background:transparent;transition:color .25s}
+.vsw.glide-on button:hover,.seg.glide-on button:hover{background:rgba(29,78,216,.07)}
+.vsw.glide-on button[aria-pressed=true],.seg.glide-on button[aria-pressed=true]{background:transparent;color:#fff}
+.sc-row.glide-on .sc.on{background:transparent;border-color:transparent;color:#2b1f00}
+
+/* My Requests: click a row to slide its actions into view */
+.entry.expandable{cursor:pointer}
+.entry.open{background:#f7faff;box-shadow:inset 4px 0 0 var(--gold)}
+.list.cards .entry.open{background:#fff;box-shadow:0 10px 24px rgba(33,40,87,.14)}
+
+/* ---------- GLASS SYSTEM: Available Slots + My Requests (same concept as Home) ---------- */
+
+/* shared chrome: frosted nav + updates button + updates menu */
+.nav{
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.46));
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  border-bottom:1.5px solid rgba(255,255,255,.82);
+  box-shadow:0 10px 30px rgba(33,40,87,.07);
+}
+.info-btn{
+  background:linear-gradient(145deg,rgba(255,255,255,.70),rgba(255,255,255,.38));
+  border:1.5px solid rgba(255,255,255,.88);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 8px 20px rgba(33,40,87,.08),inset 0 1px 0 rgba(255,255,255,.95);
+}
+.info-btn:hover{background:rgba(255,255,255,.86);border-color:#fff}
+.origin-menu{
+  background:linear-gradient(145deg,rgba(255,255,255,.90),rgba(255,255,255,.76));
+  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+  border:1.5px solid rgba(255,255,255,.9);border-top:4px solid var(--gold);border-radius:20px;
+}
+.om-head{background:rgba(255,255,255,.45);border-bottom-color:rgba(33,40,87,.08)}
+.om-item{border-top-color:rgba(33,40,87,.07)}
+.om-item.unread{background:rgba(219,234,254,.55)}
+
+/* sidebar: same #212857, now a frosted navy glass panel with glass chips */
+.side{
+  background:linear-gradient(180deg,rgba(33,40,87,.97) 0%,rgba(33,40,87,.92) 100%);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:10px 0 34px rgba(33,40,87,.20),inset -1px 0 0 rgba(255,255,255,.07);
+}
+.acc{border-bottom-color:rgba(255,255,255,.10)}
+.sc{
+  border-radius:999px;
+  background:rgba(255,255,255,.07);
+  border-color:rgba(255,255,255,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.sc:hover{background:rgba(255,255,255,.15);border-color:rgba(255,216,61,.85)}
+.sc.on{
+  background:linear-gradient(155deg,rgba(255,220,84,.98),rgba(242,183,5,.92));
+  border-color:rgba(255,255,255,.55);color:#2b1f00;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 14px rgba(0,0,0,.18);
+}
+.sc-row.glide-on .sc.on{background:transparent;border-color:transparent;box-shadow:none}
+.sc-row .glide{border-radius:999px}
+.glide.gold{background:linear-gradient(155deg,#ffdc54,#f2b705);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 14px rgba(0,0,0,.2)}
+.side input[type=time]{border-radius:12px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28)}
+.cal-h button{border-radius:9px;background:rgba(255,255,255,.12)}
+.cd{border-radius:9px}
+.cd.sel{background:linear-gradient(155deg,#ffdc54,#f2b705)}
+.side-act .btn,.btn-clear{border-radius:999px}
+.btn-clear{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.34);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.btn-clear:hover{background:rgba(255,255,255,.18);border-color:#fff}
+.side-act .btn-gold{
+  background:linear-gradient(155deg,rgba(255,221,84,.97),rgba(242,183,5,.92));
+  border:1.5px solid rgba(255,255,255,.62);color:#2b1f00;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 8px 18px rgba(0,0,0,.22);
+}
+.side-act .btn-gold:hover{transform:translateY(-1px);background:linear-gradient(155deg,#ffe066,#f7bf0a);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 12px 24px rgba(0,0,0,.28)}
+
+/* hero: title + "at a glance" glass panel */
+.glance{
+  position:relative;
+  padding:18px 22px 14px 26px;
+  border:1.5px solid rgba(255,255,255,.80);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.30));
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 18px 42px rgba(33,40,87,.12),inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.35);
+}
+.glance::before{content:"";position:absolute;left:11px;top:20px;bottom:20px;width:3px;border-radius:3px;background:linear-gradient(180deg,#ffdc54,var(--gold))}
+.glance li{border-top-color:rgba(33,40,87,.09)}
+
+/* search + view switch: glass pills */
+.search svg{left:18px;color:var(--blue);z-index:2;pointer-events:none}
+.search input{
+  height:46px;padding:0 20px 0 46px;
+  border:1.5px solid rgba(255,255,255,.86);
+  border-radius:999px;
+  background:linear-gradient(145deg,rgba(255,255,255,.64),rgba(255,255,255,.34));
+  backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:0 10px 24px rgba(33,40,87,.08),inset 0 1px 0 rgba(255,255,255,.95);
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.search input::placeholder{color:#62729a}
+.search input:focus{
+  background:linear-gradient(145deg,rgba(255,255,255,.80),rgba(255,255,255,.50));
+  border-color:rgba(29,78,216,.55);
+  box-shadow:0 0 0 4px rgba(29,78,216,.14),0 10px 24px rgba(33,40,87,.10),inset 0 1px 0 #fff;
+}
+.vsw,.vsw.glide-on{
+  padding:3px;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.86);
+  background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.32));
+  backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:0 10px 24px rgba(33,40,87,.08),inset 0 1px 0 rgba(255,255,255,.95);
+}
+.vsw button{border-radius:999px;background:transparent}
+.vsw button+button{border-left:0}
+.vsw.glide-on button:hover{background:rgba(255,255,255,.55)}
+.vsw.glide-on button[aria-pressed=true],.vsw.glide-on button[aria-pressed=true]:hover{background:transparent;color:#fff}
+.vsw .glide{border-radius:999px;background:linear-gradient(155deg,#2e3a7c,#212857);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 14px rgba(33,40,87,.28)}
+
+/* the list: every slot floats as its own frosted glass tile with a clear gap */
+.list{
+  display:grid;gap:16px;
+  border:0;border-radius:0;background:none;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.entry{
+  --ec:29,78,216;
+  border:1.5px solid rgba(255,255,255,.82);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.30));
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:
+    0 14px 32px rgba(33,40,87,.10),
+    0 0 0 1px rgba(var(--ec),.08),
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -18px 30px -24px rgba(var(--ec),.20);
+  transition:background .2s,box-shadow .25s;
+}
+.entry.s-Pending{--ec:180,83,9}
+.entry.s-Approved{--ec:21,128,61}
+.entry.s-Rejected{--ec:185,28,28}
+.entry.s-Canceled{--ec:71,85,105}
+.entry:hover,.entry.open{
+  background:linear-gradient(145deg,rgba(255,255,255,.74),rgba(255,255,255,.42));
+  box-shadow:
+    0 20px 42px rgba(var(--ec),.15),
+    0 6px 14px rgba(33,40,87,.07),
+    0 0 0 1px rgba(var(--ec),.20),
+    inset 4px 0 0 var(--gold),
+    inset 0 1.5px 0 #fff;
+}
+.list .empty{
+  border:1.5px solid rgba(255,255,255,.82);border-radius:24px;
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.28));
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.dt{border-top-width:3px}
+.facts div{border-left-color:rgba(33,40,87,.14)}
+.topic{border-left-color:rgba(29,78,216,.30);border-radius:0 12px 12px 0;background:linear-gradient(90deg,rgba(255,255,255,.52),rgba(255,255,255,0))}
+.tag{border-radius:999px;background:rgba(255,243,196,.72);border-color:rgba(230,192,77,.85)}
+.stamp{border-radius:999px;padding:3px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.s-Pending .stamp{background:rgba(255,243,196,.72);border-color:rgba(230,192,77,.85)}
+.s-Approved .stamp{background:rgba(227,246,232,.74);border-color:rgba(143,211,163,.9)}
+.s-Rejected .stamp{background:rgba(253,234,234,.74);border-color:rgba(239,163,163,.9)}
+.s-Canceled .stamp{background:rgba(232,237,245,.74);border-color:rgba(192,203,219,.95)}
+.note{
+  border-radius:14px;border:1.5px solid rgba(255,255,255,.7);border-left-width:4px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.note.ok{background:linear-gradient(90deg,rgba(227,246,232,.80),rgba(227,246,232,.42));border-color:rgba(21,128,61,.18);border-left-color:var(--green)}
+.note.no{background:linear-gradient(90deg,rgba(253,234,234,.80),rgba(253,234,234,.42));border-color:rgba(185,28,28,.16);border-left-color:var(--red)}
+
+/* entry buttons: glass pills that match the Home progress buttons */
+.entry .btn{border-radius:999px}
+.entry .btn-gold{
+  background:linear-gradient(155deg,rgba(255,221,84,.97),rgba(242,183,5,.92));
+  border:1.5px solid rgba(255,255,255,.72);color:#2b1f00;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 18px rgba(138,98,0,.20);
+}
+.entry .btn-gold:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 12px 24px rgba(138,98,0,.28)}
+.entry .btn-danger{
+  background:rgba(255,255,255,.46);border:1.5px solid rgba(185,28,28,.28);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+}
+.entry .btn-danger:hover{background:rgba(253,234,234,.82);border-color:var(--red)}
+.entry .btn-blue{background:linear-gradient(155deg,#2c58e6,#1d4ed8);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px rgba(29,78,216,.26)}
+.entry .btn-blue:hover{background:linear-gradient(155deg,#2a3f9c,#212857)}
+.entry .btn-remind{
+  background:rgba(255,255,255,.46);border:1.5px solid rgba(230,192,77,.85);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+}
+.entry .btn-remind:hover{background:rgba(255,243,196,.85);border-color:var(--gold)}
+.entry .btn-remind.on{background:linear-gradient(155deg,#ffdc54,#f2b705);border-color:rgba(138,98,0,.55);color:#2b1f00}
+.btn-remind.bling::after{border-radius:999px}
+
+/* card view: every card is its own glass tile with a status-tinted edge */
+.list.cards{
+  gap:18px;
+  border:0;border-radius:0;background:none;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.list.cards .entry{
+  --ec:29,78,216;
+  border:1.5px solid rgba(255,255,255,.82);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.28));
+  backdrop-filter:blur(16px) saturate(145%);-webkit-backdrop-filter:blur(16px) saturate(145%);
+  box-shadow:
+    0 16px 36px rgba(33,40,87,.11),
+    0 0 0 1px rgba(var(--ec),.10),
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -18px 30px -22px rgba(var(--ec),.24);
+}
+.list.cards .entry.s-Pending{--ec:180,83,9}
+.list.cards .entry.s-Approved{--ec:21,128,61}
+.list.cards .entry.s-Rejected{--ec:185,28,28}
+.list.cards .entry.s-Canceled{--ec:71,85,105}
+.list.cards .entry:hover,.list.cards .entry.open{
+  background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.40));
+  box-shadow:
+    0 24px 48px rgba(var(--ec),.18),
+    0 6px 14px rgba(33,40,87,.08),
+    0 0 0 1px rgba(var(--ec),.24),
+    inset 0 1.5px 0 #fff,
+    inset 0 -18px 30px -18px rgba(var(--ec),.34);
+}
+.list.cards .dt{
+  border:1px solid rgba(255,255,255,.85);border-left:4px solid var(--gold);border-radius:12px;
+  background:linear-gradient(145deg,rgba(255,243,196,.88),rgba(255,243,196,.50));
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.list.cards .entry.s-Approved .dt{border-left-color:var(--green)}
+.list.cards .entry.s-Rejected .dt{border-left-color:var(--red)}
+.list.cards .entry.s-Canceled .dt{border-left-color:#94a3b8}
+.list.cards .empty{
+  border:1.5px solid rgba(255,255,255,.82);border-radius:24px;
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.28));
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.foot{border-top-color:rgba(33,40,87,.12)}
+
+.radial{position:relative;width:106px;height:130px;flex:none;align-self:flex-end}
+.entry .radial button{position:absolute;top:50%;display:grid;place-items:center;padding:0;border-radius:50%;cursor:pointer;background:rgba(255,255,255,.65);border:1.5px solid rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 16px rgba(33,40,87,.16),0 0 0 1px rgba(33,40,87,.08),inset 0 1px 0 #fff}
+.entry .radial .fab{right:0;width:46px;height:46px;margin-top:-23px;z-index:2;color:var(--navy)}
+.fab i{position:absolute;left:12px;top:20.5px;width:19px;height:2.5px;border-radius:2px;background:currentColor;transition:transform .34s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.fab i:nth-child(1){transform:translateY(-6px)}.fab i:nth-child(3){transform:translateY(6px)}
+.entry.open .fab i:nth-child(1){transform:rotate(45deg)}.entry.open .fab i:nth-child(2){opacity:0;transform:scaleX(0)}.entry.open .fab i:nth-child(3){transform:rotate(-45deg)}
+.entry .radial .rad{right:3px;width:40px;height:40px;margin-top:-20px;opacity:0;visibility:hidden;filter:blur(6px);transform:scale(.35);
+  transition:transform .48s cubic-bezier(.34,1.56,.64,1) var(--d),opacity .22s var(--d),filter .32s var(--d),visibility 0s .5s,background .2s}
+.entry.open .radial .rad{opacity:1;visibility:visible;filter:none;transform:translate(var(--x),var(--y));transition-delay:var(--d),var(--d),var(--d),0s,0s}
+.rad svg{width:18px;height:18px}
+.r-top{--x:-42px;--y:-42px;--d:0ms;color:var(--gold-d)}.r-left{--x:-60px;--y:0px;--d:45ms;color:var(--blue)}.r-bot{--x:-42px;--y:42px;--d:90ms;color:var(--red)}
+.entry .radial .rad:hover{background:#fff}
+.entry .radial .rad.on{background:linear-gradient(155deg,#ffdc54,#f2b705);border-color:rgba(138,98,0,.55);color:#2b1f00}
+.list.cards .act{flex-direction:row;align-items:center;justify-content:space-between}
+.list.cards .act .stamp{align-self:center}
+@media(max-width:620px){.entry .act{flex-direction:row;align-items:center;justify-content:space-between}.radial{align-self:center}}
+.note.chg{background:rgba(255,243,196,.6);border-left:3px solid var(--gold);overflow-wrap:anywhere}
+.modal.glass{background:rgba(255,255,255,.84);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px;border:1px solid #fff;border-top:5px solid var(--gold)}
+.shatter-layer .shard{will-change:transform,opacity}
+.shatter-layer .entry *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important;animation:none!important}
+/* broken glass: shards cloned from the card, flung outward when a cancel is confirmed */
+.shatter-layer{position:fixed;z-index:70;pointer-events:none;contain:layout}
+.shatter-layer .shard{position:absolute}
+.shatter-layer .shard-in{position:absolute;inset:0;overflow:hidden}
+.shatter-layer .entry{
+  position:absolute;left:0;top:0;margin:0;pointer-events:none;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  transition:none!important;animation:none!important;transform:none!important;
+}
+.shatter-layer .facet{position:absolute;inset:0;pointer-events:none}
+.shatter-cracks{position:absolute;left:0;top:0;overflow:visible}
+.shatter-cracks path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.shatter-cracks .crk-lite{stroke:rgba(255,255,255,.96);stroke-width:1.5}
+.shatter-cracks .crk-dark{stroke:rgba(33,40,87,.40);stroke-width:2.6;transform:translate(.9px,.9px)}
+.entry.shattered,.entry.shattered *{visibility:hidden!important}   /* also hides the open action panel, which forces itself visible */
+.shatter-flash{position:absolute;inset:-4px;border-radius:26px;pointer-events:none;opacity:0}
+
+@media(max-width:620px){
+  .list{gap:14px}
+  .list.cards{gap:16px}
+}
+
+/* ---------- Pick counselor (Request a slot) ---------- */
+.coun-list{display:grid;gap:8px;max-height:196px;overflow:auto;margin-top:10px;padding:3px}
+.coun-opt{
+  display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;text-align:left;cursor:pointer;
+  border-radius:16px;border:1.5px solid rgba(255,255,255,.88);
+  background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.42));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 6px 16px rgba(33,40,87,.08),inset 0 1px 0 #fff;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s,border-color .2s,background .2s;
+}
+.coun-opt:hover,.coun-opt:focus-visible{transform:translateY(-1px);border-color:rgba(29,78,216,.45);box-shadow:0 10px 22px rgba(29,78,216,.14),inset 0 1px 0 #fff}
+.coun-opt.on{border-color:var(--blue);background:linear-gradient(145deg,rgba(219,234,254,.92),rgba(219,234,254,.60));box-shadow:0 0 0 3px rgba(29,78,216,.16),0 10px 22px rgba(29,78,216,.14),inset 0 1px 0 #fff}
+.coun-av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#2e3a7c,#212857);color:#fff;font-weight:700;font-size:13px}
+.coun-n{display:flex;flex-direction:column;min-width:0;flex:1}
+.coun-n b{font-size:15px;color:var(--ink)}
+.coun-n small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coun-ck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:14px;opacity:0;transform:scale(.4);transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.coun-opt.on .coun-ck{opacity:1;transform:scale(1)}
+.coun-none{margin:4px 2px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.5);border:1.5px dashed rgba(33,40,87,.25);color:var(--muted);font-size:14px}
+#rqCoun.bad{border-color:var(--red);background:#fff8f8}
+
+/* Modals */
+.overlay{position:fixed;inset:0;background:rgba(13,27,62,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay.open{display:flex;animation:fade .18s}
+.modal{background:#fff;border-radius:4px;width:100%;max-width:540px;max-height:92vh;overflow:auto;border-top:5px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop .2s}
+.modal.sm{max-width:430px}
+.m-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px 14px;border-bottom:1px solid var(--line)}
+.m-head h2{margin:0;font:700 23px var(--serif);color:var(--navy)}
+.x{background:none;border:0;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;width:34px;height:34px;border-radius:50%}.x:hover{background:var(--sky);color:var(--navy)}
+.m-body{padding:20px 24px 24px}
+.lock{border:1px solid var(--line);background:var(--paper);padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:18px}
+.lock .t{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--blue);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.lock small{display:block;color:var(--muted);font-size:12.5px}.lock b{font-family:var(--serif);font-size:16px}
+label.f{display:block;font:700 16px var(--serif);margin:14px 0 4px}
+.hint{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:3px;padding:4px 11px;font-weight:600;font-size:13px;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.m-body input[type=text],.m-body input[type=date],.m-body input[type=time],.m-body textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:3px;background:#fff}
+.m-body textarea{min-height:84px;resize:vertical}
+.m-body input:focus,.m-body textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.15)}
+.m-body .bad{border-color:var(--red)!important;background:#fff8f8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:3px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:9px 10px;font-weight:600;cursor:pointer;color:var(--muted);transition:background .15s}
+.seg button+button{border-left:1.5px solid var(--line)}.seg button:hover{background:var(--paper)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.err{display:none;color:var(--red);font-size:13.5px;margin-top:5px}.err.show{display:block}
+.alert{display:none;background:var(--red-s);border-left:4px solid var(--red);color:#7f1d1d;padding:11px 14px;margin-bottom:16px;font-size:14.5px}
+.alert.show{display:block;animation:shake .35s}
+.sim{display:flex;gap:11px;align-items:flex-start;margin-top:16px;padding:11px 13px;background:var(--gold-s);border:1px dashed #d9b13a;cursor:pointer;font-size:14.5px}
+.sim input{width:18px;height:18px;margin-top:2px;accent-color:var(--navy)}.sim small{display:block;color:var(--gold-d)}
+.m-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+
+/* Cancel Reason & 2s Hold-to-Confirm */
+.hold-hint{font-size:13px;color:var(--muted);margin:14px 0 -10px;text-align:right}
+.btn-hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;z-index:0}
+.btn-hold::before{
+  content:"";position:absolute;inset:0;background:var(--red);
+  transform:scaleX(0);transform-origin:left center;z-index:-1;
+  transition:transform .18s ease-out;
+}
+.btn-hold.holding{color:#fff;border-color:var(--red)}
+.btn-hold.holding::before{transform:scaleX(1);transition:transform 1.2s linear}
+.btn-hold.done{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* Booking Verified & Request Sent Popups */
+.ok-modal{text-align:center;padding:28px 26px 24px}
+.ok-modal h2{margin:14px 0 6px;font:700 24px var(--serif);color:var(--navy)}
+.ok-modal p.sub-txt{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+.ok-info{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:12px 16px;text-align:left;display:grid;gap:6px;margin-bottom:22px;font-size:14px}
+.ok-info div{display:flex;justify-content:space-between;gap:12px}
+.ok-info span{color:var(--muted)}
+.ok-info b{color:var(--navy);text-align:right}
+
+/* Verification checkmark animation */
+.verify-wrap{width:76px;height:76px;margin:0 auto}
+.verify-svg{width:76px;height:76px;display:block}
+.verify-circle{stroke:var(--green);stroke-width:4.2;fill:var(--green-s);stroke-dasharray:214;stroke-dashoffset:214;stroke-linecap:round}
+.verify-check{stroke:var(--green);stroke-width:5.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:52;stroke-dashoffset:52}
+.draw-ok.play .verify-circle,.draw-ok.play .toast-circle{animation:strokeDraw .55s cubic-bezier(.65,0,.45,1) forwards}
+.draw-ok.play .verify-check,.draw-ok.play .toast-check{animation:strokeDraw .35s cubic-bezier(.65,0,.45,1) .5s forwards}
+@keyframes strokeDraw{to{stroke-dashoffset:0}}
+
+/* Light-blue Send illustration animation */
+.send-wrap{width:84px;height:84px;margin:0 auto;border-radius:50%;background:#e0f2fe;display:grid;place-items:center}
+.send-svg{width:46px;height:46px;color:#38bdf8}
+.overlay.open .send-svg{animation:planeFloat .65s cubic-bezier(.16,1,.3,1)}
+@keyframes planeFloat{
+  0%{opacity:0;transform:translate(-12px,10px) scale(.8)}
+  60%{opacity:1;transform:translate(3px,-3px) scale(1.06)}
+  100%{opacity:1;transform:translate(0,0) scale(1)}
+}
+
+/* Close button with 3s edge stroke countdown (no numeric timer) */
+.btn-stroke-close{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  min-width:140px;height:44px;padding:0 26px;border:0;border-radius:6px;
+  background:#fff;color:var(--navy);font-weight:700;cursor:pointer;
+  box-shadow:inset 0 0 0 1.5px var(--line);
+  transition:background .15s,color .15s;
+}
+.btn-stroke-close:hover{background:var(--paper);color:var(--blue)}
+.btn-stroke-close svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.btn-stroke-close rect{
+  fill:none;stroke:var(--green);stroke-width:3;rx:6;ry:6;
+  stroke-dasharray:368;stroke-dashoffset:0;
+}
+.btn-stroke-close.counting rect{
+  animation:edgeCountdown 3s linear forwards;
+}
+@keyframes edgeCountdown{
+  from{stroke-dashoffset:0}
+  to{stroke-dashoffset:368}
+}
+
+#toasts{position:fixed;right:18px;bottom:18px;display:grid;gap:10px;z-index:80}
+.toast{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:12px 16px;border-left:5px solid var(--gold);box-shadow:0 10px 28px rgba(0,0,0,.3);max-width:350px;font-size:14.5px;animation:pop .25s}
+.toast-ico{flex:none}
+.toast-circle{fill:none;stroke:#86efac;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:63;stroke-dashoffset:63}
+.toast-check{fill:none;stroke:#86efac;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16}
+.toast.err{background:#7f1d1d;border-left-color:#fca5a5}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(max-width:1180px){
+  .mast{gap:12px;padding:0 16px}.mast-r{gap:10px}.brand p,.user small{display:none}
+}
+@media(max-width:960px){
+  .home-grid{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .mast{position:static;height:auto;flex-wrap:wrap;padding:12px 16px}
+  .side{position:static;width:auto;border-right:0;border-bottom:4px solid var(--gold)}
+  body.home-bg .side{display:none}
+  .side-scroll{max-height:none}.main{margin-left:0;padding-top:0;min-height:0}
+  .hero{grid-template-columns:1fr;gap:20px}
+}
+@media(max-width:620px){
+  .nav .content{gap:12px;flex-wrap:wrap;padding-top:4px;padding-bottom:8px}
+  .nav-tabs{gap:18px}
+  .prog-row{grid-template-columns:1fr}
+  .update-card{height:320px;min-height:320px;max-height:320px;padding:20px 46px 38px;border-radius:26px}
+  .upd-arr{width:34px;height:34px;border-radius:11px}
+  .upd-arr.prev{left:8px}.upd-arr.next{right:8px}
+  .upd-slide{gap:8px}
+  .upd-topic{font-size:24px}
+  .upd-idx{font-size:11.5px;padding:2px 8px}
+  .upd-info{gap:6px}
+  .upd-title{font-size:17px}
+  .upd-desc{font-size:14px;line-height:1.42}
+  .upd-meta{gap:6px;margin-top:4px}
+  .upd-m{padding:3px 9px;font-size:12px;gap:5px}
+  .upd-foot{padding-top:8px}
+  .entry{grid-template-columns:66px 1fr;gap:16px;padding:18px}
+  .act{grid-column:1/-1;flex-direction:column;align-items:stretch}
+  .dt b{font-size:32px}.lock,.two{grid-template-columns:1fr}.content{padding:0 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .verify-circle,.verify-check,.toast-circle,.toast-check{stroke-dashoffset:0!important}
+}
+#bookOv .m-head{position:relative;overflow:hidden;padding-top:24px;padding-bottom:20px}
+#bookOv .m-head h2{font-size:clamp(26px,3vw,30px)}
+#bookOv .m-head h2,#bookOv .m-head .x{position:relative;z-index:1}
+.head-mark{position:absolute;right:42px;top:-8px;width:108px;height:108px;opacity:.14;transform:rotate(-9deg);pointer-events:none;color:var(--blue)}
+.verify-wrap{position:relative;border-radius:50%}
+.verify-wrap::before{content:"";position:absolute;inset:-13px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.3) 45%,transparent 72%)}
+.verify-svg{position:relative;filter:drop-shadow(0 7px 10px rgba(21,128,61,.28))}
+.verify-wrap.play .verify-svg{animation:okPop .5s cubic-bezier(.34,1.56,.64,1)}
+#bookedOkOv .verify-circle{stroke:url(#okG)}
+.verify-wrap.play::after,.send-wrap.done::after{content:"";position:absolute;inset:2px;border:2px solid var(--green);border-radius:50%;opacity:0;pointer-events:none;animation:okRing 1.1s ease-out .85s 2}
+.send-wrap.done::after{animation-delay:.6s}
+@keyframes okPop{from{transform:scale(.6)}}
+@keyframes okRing{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(1.55)}}
+.modal.fail{border-top-color:var(--red);background:rgba(255,255,255,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px}
+.x-wrap{width:76px;height:76px;margin:0 auto;fill:none;stroke:var(--red);stroke-width:4.5;stroke-linecap:round;overflow:visible}
+.x-wrap circle{fill:rgba(253,234,234,.9);stroke-dasharray:214;stroke-dashoffset:214}
+.x-wrap path{stroke-dasharray:34;stroke-dashoffset:34}
+.x-wrap.play{animation:xShake .45s .85s}
+.x-wrap.play circle{animation:strokeDraw .5s forwards}.x-wrap.play path{animation:strokeDraw .25s .45s forwards}.x-wrap.play path+path{animation-delay:.65s}
+@keyframes xShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}50%{scale:1.07}}
+.bubble-skin{position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;opacity:0;border:2px solid #fff;background:radial-gradient(circle at 24% 22%,#fff 0 3%,transparent 14%),radial-gradient(ellipse,transparent 50%,rgba(96,165,250,.35));box-shadow:0 0 0 1.5px rgba(96,165,250,.55),inset 0 0 24px rgba(147,197,253,.7)}
+#rqType,#rqMode{position:relative;border-radius:999px;padding:4px;gap:4px;background:rgba(219,234,254,.55)}
+#rqType button,#rqMode button{border:0;border-radius:999px;background:transparent}
+.lq-trail{position:absolute;left:0;top:0;pointer-events:none;background:var(--navy)}
+.reason-box{border:1.5px solid var(--line);border-radius:16px;background:rgba(255,255,255,.7);padding:4px 10px 0}
+.reason-box:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.14)}
+.reason-box textarea{width:100%;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;padding-left:2px;padding-right:2px}
+.reason-box .hint{border-top:1px dashed var(--line);margin:0 0 7px;padding-top:7px}
+.reason-box .chip{border-radius:999px}
+.send-wrap{position:relative;transition:background .3s}
+#reqOkOv .send-wrap{background:radial-gradient(circle at 35% 28%,#fff,#e0f2fe 55%,#bfdbfe);box-shadow:0 10px 22px rgba(29,78,216,.18),inset 0 1px 0 #fff}
+#reqOkOv .send-wrap.done{background:var(--green-s)}
+.plane3d{position:absolute;left:50%;top:50%;width:58px;height:52px;margin:-26px 0 0 -29px;z-index:2;transform-style:preserve-3d;transform:perspective(500px) rotateX(38deg) rotateZ(-35deg);transition:opacity .25s}
+.plane3d i{position:absolute;left:0;width:100%;height:26px}
+.plane3d .wl{top:0;transform-origin:50% 100%;transform:rotateX(-24deg);clip-path:polygon(100% 100%,0 0,18% 100%);background:linear-gradient(160deg,#fff,#bae6fd 55%,#38bdf8)}
+.plane3d .wr{top:26px;transform-origin:50% 0;transform:rotateX(24deg);clip-path:polygon(100% 0,0 100%,18% 0);background:linear-gradient(20deg,#1d4ed8,#38bdf8 60%,#e0f2fe)}
+.plane3d .kl{top:26px;height:17px;transform-origin:50% 0;transform:rotateX(-90deg);clip-path:polygon(100% 0,18% 0,5% 100%);background:linear-gradient(90deg,#212857,#2563eb)}
+.plane3d .cr{top:25px;height:2px;left:18%;width:80%;background:linear-gradient(90deg,#f2b705,#fff)}
+.plane-sh{position:absolute;left:50%;top:50%;width:36px;height:9px;margin:21px 0 0 -18px;border-radius:50%;background:radial-gradient(closest-side,rgba(33,40,87,.3),transparent);transition:opacity .2s}
+#reqOkOv .modal.flying{overflow:visible;max-height:none}
+.send-ok{position:absolute;inset:4px;width:76px;height:76px;opacity:0;transform:scale(.4);transition:opacity .2s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.send-wrap.done{background:var(--green-s)}.send-wrap.done .plane3d,.send-wrap.done .plane-sh{opacity:0}.send-wrap.done .send-ok{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.verify-wrap::after,.send-wrap::after{animation:none!important}.x-wrap *{stroke-dashoffset:0!important}}
+.radial.solo{width:46px}
+.fab-del svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.fab-del svg *{transition:transform .42s cubic-bezier(.34,1.56,.64,1),stroke-dashoffset .35s ease .08s,opacity .2s}
+.fab-del .l2{transform-origin:12px 12px}.fab-del .l3{transform-origin:12px 17px}
+.fab-del .can{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.fab-del.armed .can{stroke-dashoffset:0;opacity:1}
+.fab-del.armed .l1{transform:translateY(-1px)}
+.fab-del.armed .l2{transform:translate(-2px,2px) rotate(90deg) scaleX(.36)}
+.fab-del.armed .l3{transform:translate(2px,-3px) rotate(90deg) scaleX(.36)}
+.entry .radial .fab-del.armed{color:#fff;background:linear-gradient(155deg,#ef4444,#b91c1c);border-color:#fecaca;animation:armWiggle .5s .3s}
+@keyframes armWiggle{30%{transform:rotate(-10deg)}65%{transform:rotate(8deg)}}
+.uum{height:46px;width:auto;max-width:130px;object-fit:contain;background:transparent;border-radius:10px;padding:3px 5px;flex:none}
+.mini,.mini-head{display:none}
+#slotList.compact{gap:0;background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 28px rgba(33,40,87,.08)}
+#slotList.compact .mini,#slotList.compact .mini-head{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 110px;gap:14px;align-items:center}
+#slotList.compact .mini-head{padding:12px 22px;background:rgba(219,234,254,.85);border-radius:17px 17px 0 0;font-weight:700;font-size:14px;color:var(--navy)}
+.mini{padding:9px 22px;font-size:14.5px}
+.mini b{color:var(--navy);font-weight:600}
+.mini .btn{padding:6px 14px;font-size:13px;justify-self:end}
+#slotList.compact .entry{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent}
+#slotList.compact .entry:not(.peek){display:block;padding:0}
+#slotList.compact .entry:not(.peek)>:not(.mini):not(.bubble-skin){display:none}
+#slotList.compact .entry:not(.peek):hover{background:#f7faff}
+#slotList.compact .entry.peek{background:#fff;box-shadow:inset 4px 0 0 var(--gold),0 10px 26px rgba(33,40,87,.12)}
+#slotList.compact .entry.peek>.mini{display:none}
+#slotList.compact .entry.peek .act{justify-content:flex-start}
+#slotList.compact .entry.peek .act>span:empty{display:none}
+@media(max-width:620px){
+  #slotList.compact .mini-head{display:none}
+  #slotList.compact .mini{display:flex;flex-wrap:wrap;gap:4px 12px;padding:10px 14px;font-size:13.5px}
+  #slotList.compact .entry.peek>.mini{display:none}
+  .mini b{flex:1 0 100%}.mini .btn{margin-left:auto}
+}
+#view-slots .vsw{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.75)}
+#view-slots .vsw button{display:inline-flex;align-items:center;justify-content:center;gap:0;min-width:42px;height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--navy);cursor:pointer;transition:background .25s,color .25s}
+#view-slots .vsw button:hover{background:rgba(219,234,254,.9)}
+#view-slots .vsw button[aria-pressed=true]{background:var(--navy);color:#fff}
+#view-slots .vsw button svg{flex:none;width:17px;height:17px}
+#view-slots .vsw button span{max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .35s cubic-bezier(.34,1.2,.64,1),margin .35s,opacity .2s}
+#view-slots .vsw button[aria-pressed=true] span{max-width:130px;margin-left:7px;opacity:1}
+.update-card[data-kind="counsel"]{--ucol:#6d28d9;--ucol-rgb:109,40,217;--ucol-glow:rgba(139,92,246,.22)}
+.know{margin-top:28px;scroll-margin-top:90px;color:var(--navy)}
+.cd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.cd-list{display:grid;gap:10px}
+.cd-pick{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:rgba(255,255,255,.75);color:var(--navy);cursor:pointer}
+.cd-pick:hover,.cd-pick.on{border-color:var(--blue);background:#dbeafe}
+.cd-pick small{display:block;color:var(--muted)}
+.cd-av{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700}
+.cd-info{padding:20px 22px;overflow-wrap:anywhere}
+.cd-info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:12px 0 16px}
+.cd-info dt{color:var(--muted)}.cd-info dd{margin:0}
+@media(max-width:720px){.cd-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="home-bg">
+
+<header class="mast">
+  <div class="brand"><img class="uum" src="uum-logo.png" alt="Universiti Utara Malaysia" onerror="this.outerHTML='<div class=&quot;mark&quot;>C</div>'"><div><h1 data-i18n="brand"></h1><p data-i18n="brandSub"></p></div></div>
+  <div class="mast-r">
+    <div class="user"><div class="avatar" id="avatar">AR</div><div><b id="uname">Student</b><small id="uid"></small></div></div>
+    <button class="btn btn-mast" id="logoutBtn" data-i18n="logout"></button>
+    <div class="lang" role="group" data-i18n-aria="langLabel">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="bm" aria-pressed="false">BM</button>
+    </div>
+    <button class="btn btn-mast" id="resetBtn" data-i18n="reset"></button>
+  </div>
+</header>
+
+<aside class="side">
+  <div class="side-scroll" id="sideBody"></div>
+  <div class="side-act" id="sideAct"></div>
+</aside>
+
+<div class="main">
+  <nav class="nav">
+    <div class="content">
+      <div class="nav-tabs" role="tablist" data-glide="nav" data-glide-type="line" data-glide-on="[aria-selected='true']">
+        <button class="tab" role="tab" id="tab-home" aria-selected="true"><span data-i18n="tabHome"></span></button>
+        <button class="tab" role="tab" id="tab-slots" aria-selected="false"><span data-i18n="tabSlots"></span><span class="count" id="cSlots">0</span></button>
+        <button class="tab" role="tab" id="tab-reqs" aria-selected="false"><span data-i18n="tabReqs"></span><span class="count" id="cReqs">0</span></button>
+      </div>
+      <!-- Origin-aware Information / Updates menu -->
+      <div class="info-wrap" id="infoWrap">
+        <button type="button" class="info-btn" id="infoBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="infoMenu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span data-i18n="infoBtn"></span>
+          <span class="info-badge" id="infoBadge" hidden>0</span>
+        </button>
+        <div class="origin-menu" id="infoMenu" role="menu" aria-labelledby="infoBtn">
+          <div class="om-head">
+            <b data-i18n="infoTitle"></b>
+            <div class="om-acts">
+              <button type="button" class="om-link" id="markReadBtn" data-i18n="markRead"></button>
+              <button type="button" class="om-link" id="clearInfoBtn" data-i18n="clearInfo"></button>
+            </div>
+          </div>
+          <div class="om-list" id="infoList"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HOME PAGE -->
+  <section class="content home-wrap" id="view-home">
+    <h2 class="home-welcome"><span data-i18n="welcomeBack"></span>, <span class="dyn-u" id="homeName">Student</span></h2>
+    <div class="home-grid">
+      <div>
+        <div class="glass update-card" id="updCard" data-kind="open" aria-live="polite">
+          <div class="upd-bg" aria-hidden="true">
+            <svg viewBox="0 0 700 320" preserveAspectRatio="xMaxYMid slice" focusable="false">
+              <defs>
+                <linearGradient id="updGa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".26"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+                <linearGradient id="updGb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity=".04"/></linearGradient>
+              </defs>
+              <circle cx="612" cy="34" r="164" fill="url(#updGa)"/>
+              <circle class="ring" cx="612" cy="34" r="118" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="2" stroke-dasharray="2 11" stroke-linecap="round"/>
+              <circle cx="612" cy="34" r="76" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1.8"/>
+              <path class="wave1" d="M-60 252 C 70 214, 200 292, 350 254 S 590 214, 760 250 V330 H-60 Z" fill="url(#updGb)"/>
+              <path class="wave2" d="M-60 282 C 90 248, 230 318, 400 284 S 640 252, 760 278 V330 H-60 Z" fill="currentColor" fill-opacity=".09"/>
+              <g class="wm wm-reminder" transform="translate(528 96) scale(6.2)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9Z" fill="currentColor" fill-opacity=".12"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" fill="none"/></g>
+              <g class="wm wm-approved" transform="translate(528 96) scale(6.2)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".12"/><path d="m9 12 2 2 4-4" fill="none"/></g>
+              <g class="wm wm-soon" transform="translate(528 96) scale(6.2)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".12"/><path d="M12 6v6l4 2" fill="none"/></g>
+              <g class="wm wm-open" transform="translate(528 96) scale(6.2)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" fill="currentColor" fill-opacity=".12"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4" fill="none"/></g>
+            </svg>
+          </div>
+          <button type="button" class="upd-arr prev" id="updPrev" data-i18n-aria="prevSlide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="upd-viewport" id="updViewport"></div>
+          <button type="button" class="upd-arr next" id="updNext" data-i18n-aria="nextSlide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <div class="upd-dots" id="updDots"></div>
+          <div class="upd-bar" id="updBar"></div>
+        </div>
+
+        <h3 class="home-sec-h" data-i18n="reqProgress"></h3>
+        <div class="prog-row">
+          <button type="button" class="prog-card" data-jump="Pending">
+            <span class="prog-dot" id="dotPending" hidden></span>
+            <b data-i18n="st.Pending"></b>
+          </button>
+          <button type="button" class="prog-card" data-jump="Approved">
+            <span class="prog-dot" id="dotApproved" hidden></span>
+            <b data-i18n="st.Approved"></b>
+          </button>
+          <button type="button" class="prog-card" data-jump="Rejected">
+            <span class="prog-dot" id="dotRejected" hidden></span>
+            <b data-i18n="st.Rejected"></b>
+          </button>
+        </div>
+      </div>
+
+      <aside class="sched-col">
+        <h3 class="home-sec-h" data-i18n="schedule"></h3>
+        <div class="glass hcal-box" id="homeCal"></div>
+        <p class="hcal-date-lbl"><span class="dyn-u" id="homeSelDate"></span></p>
+        <div class="glass hevent-box" id="homeEvents"></div>
+      </aside>
+    </div>
+    <div class="know" id="counDir">
+      <h3 class="home-sec-h" data-i18n="cdH"></h3>
+      <div class="cd-grid"><div class="cd-list" id="cdList"></div><div class="glass cd-info" id="cdInfo" aria-live="polite"></div></div>
+    </div>
+  </section>
+
+  <section class="content hero" id="heroBar" hidden>
+    <div><h2 id="heroH"></h2><p id="heroD"></p></div>
+    <aside class="glance">
+      <h3 data-i18n="glance"></h3>
+      <ul>
+        <li><span data-i18n="gOpen"></span><b id="vOpen">0</b></li>
+        <li><span data-i18n="gPending"></span><b id="vPending">0</b></li>
+        <li><span data-i18n="gApproved"></span><b id="vApproved">0</b></li>
+      </ul>
+    </aside>
+  </section>
+
+  <main class="content" id="mainWrap" hidden>
+    <section id="view-slots" hidden>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" data-i18n-ph="searchPh" data-i18n-aria="searchPh">
+        </div>
+      </div>
+      <div class="showrow"><p class="showing" id="showSlots"></p><div class="vsw" role="group" data-i18n-aria="viewLabel"><button type="button" data-view="list" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i18n="viewList"></span></button><button type="button" data-view="full" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg><span data-i18n="viewFull"></span></button><button type="button" data-view="card" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span data-i18n="viewCard"></span></button></div></div>
+      <div class="list" id="slotList"></div>
+    </section>
+    <section id="view-reqs" hidden>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="qReq" type="search" autocomplete="off" data-i18n-ph="searchReqPh" data-i18n-aria="searchReqPh">
+        </div>
+      </div>
+      <div class="showrow"><p class="showing" id="showReqs"></p><div class="vsw" role="group" data-glide="vsw-reqs" data-i18n-aria="viewLabel"><button type="button" data-view="list" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i18n="viewList"></span></button><button type="button" data-view="card" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span data-i18n="viewCard"></span></button></div></div>
+      <div class="list" id="reqList"></div>
+    </section>
+  </main>
+  <p class="foot" data-i18n="foot"></p>
+</div>
+
+<!-- Booking modal -->
+<div class="overlay" id="bookOv">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+    <div class="m-head"><svg class="head-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" fill="#dbeafe"/><path d="M8 2v4M16 2v4M3 9.5h18" stroke="#212857"/><path d="m8.5 15 2.5 2.5 4.5-5" stroke="#b8860b" stroke-width="2.2"/></svg><h2 id="bookTitle" data-i18n="bookTitle"></h2><button class="x" data-close data-i18n-aria="close">×</button></div>
+    <div class="m-body">
+      <div class="alert" id="conflict" role="alert"></div>
+      <div class="lock" id="summary"></div>
+      <label class="f" for="topic" style="margin-top:0"><span data-i18n="topicLabel"></span> <span style="color:var(--red)">*</span></label>
+      <p class="hint" data-i18n="suggHint"></p>
+      <div class="sugg" id="sugg"></div>
+      <input type="text" id="topic" maxlength="120" autocomplete="off" data-i18n-ph="topicPh">
+      <div class="err" id="topicErr" data-i18n="topicErr"></div>
+      <label class="sim"><input type="checkbox" id="sim"><span><b data-i18n="simTitle"></b><small data-i18n="simHint"></small></span></label>
+      <div class="m-foot">
+        <button class="btn btn-line" data-close id="bookCancel" data-i18n="cancel"></button>
+        <button class="btn btn-blue btn-pulse" id="bookSubmit" data-i18n="bookBtn"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Booking Verified Popup (with 3s stroke countdown on Close button) -->
+<div class="overlay" id="bookedOkOv">
+  <div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="bookedOkTitle">
+    <div class="ok-modal">
+      <div class="verify-wrap draw-ok" aria-hidden="true">
+        <svg class="verify-svg" viewBox="0 0 76 76">
+          <defs><linearGradient id="okG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4ade80"/><stop offset="1" stop-color="#166534"/></linearGradient></defs>
+          <circle class="verify-circle" cx="38" cy="38" r="34"/>
+          <path class="verify-check" d="M23 39.5 L33.5 50 L54 27"/>
+        </svg>
+      </div>
+      <h2 id="bookedOkTitle" data-i18n="bkOkTitle"></h2>
+      <p class="sub-txt" data-i18n="bkOkSub"></p>
+      <div class="ok-info" id="bookedOkInfo"></div>
+      <button type="button" class="btn-stroke-close" id="bookedOkClose">
+        <svg viewBox="0 0 140 44" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="137" height="41" rx="6" ry="6"/>
+        </svg>
+        <span data-i18n="close"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Request Slot modal -->
+<div class="overlay" id="reqOv">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rqTitle">
+    <div class="m-head"><h2 id="rqTitle" data-i18n="rqTitle"></h2><button class="x" data-close data-i18n-aria="close">×</button></div>
+    <div class="m-body">
+      <p class="hint" style="margin-top:0" data-i18n="rqIntro"></p>
+      <div class="alert" id="rqErr" role="alert" data-i18n="rqErr"></div>
+      <label class="f" style="margin-top:0" data-i18n="rqType"></label>
+      <div class="seg" id="rqType" data-glide="rqType"><button type="button" data-rqtype="Lecturer" data-i18n="typeLecturer"></button><button type="button" data-rqtype="Counselor" data-i18n="typeCounselor"></button></div>
+      <div class="two">
+        <div><label class="f" for="rqDate" data-i18n="rqDate"></label><input type="date" id="rqDate"></div>
+        <div><label class="f" for="rqTime" data-i18n="rqTime"></label><input type="time" id="rqTime"></div>
+      </div>
+      <p class="hint" style="margin:4px 0 0" data-i18n="rqHour"></p>
+      <label class="f" data-i18n="lblMode"></label>
+      <div class="seg" id="rqMode" data-glide="rqMode"><button type="button" data-rqmode="Online"></button><button type="button" data-rqmode="Face-to-Face"></button></div>
+      <div id="rqCounWrap" hidden>
+        <label class="f" for="rqCoun" data-i18n="rqCoun"></label>
+        <input type="text" id="rqCoun" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="rqCounList" data-i18n-ph="rqCounPh">
+        <p class="hint" id="rqCounHint" style="margin:6px 0 0"></p>
+        <div class="coun-list" id="rqCounList" role="listbox"></div>
+        <button type="button" class="btn btn-line" id="rqKnow" data-i18n="rqKnow" style="margin-top:8px"></button>
+      </div>
+      <label class="f" for="rqSubject" data-i18n="rqSubject"></label>
+      <input type="text" id="rqSubject" list="subjList" maxlength="80" autocomplete="off" data-i18n-ph="rqSubjectPh">
+      <datalist id="subjList"></datalist>
+      <label class="f" for="rqReason" data-i18n="rqReason"></label>
+      <div class="reason-box"><textarea id="rqReason" maxlength="300" data-i18n-ph="rqReasonPh"></textarea><p class="hint" data-i18n="suggHint"></p><div class="sugg" id="rqSugg"></div></div>
+      <div class="m-foot">
+        <button class="btn btn-line" data-close data-i18n="cancel"></button>
+        <button class="btn btn-blue btn-pulse" id="rqSend" data-i18n="rqSend"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Request Sent Popup (light-blue send icon) -->
+<div class="overlay" id="reqOkOv">
+  <div class="modal sm" role="dialog" aria-modal="true" aria-labelledby="reqOkTitle">
+    <div class="ok-modal">
+      <div class="send-wrap" aria-hidden="true"><svg class="send-ok" viewBox="0 0 76 76"><circle class="verify-circle" cx="38" cy="38" r="34"/><path class="verify-check" d="M23 39.5 L33.5 50 L54 27"/></svg>
+        <span class="plane-sh"></span><span class="plane3d"><i class="kl"></i><i class="wl"></i><i class="wr"></i><i class="cr"></i></span>
+      </div>
+      <h2 id="reqOkTitle" data-i18n="rqOkTitle"></h2>
+      <p class="sub-txt" data-i18n="rqOkSub"></p>
+      <div class="ok-info" id="reqOkInfo"></div>
+      <button type="button" class="btn-stroke-close" id="reqOkClose" data-close>
+        <svg viewBox="0 0 140 44" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="137" height="41" rx="6" ry="6"/>
+        </svg>
+        <span data-i18n="close"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="failOv">
+  <div class="modal sm fail" role="alertdialog" aria-modal="true" aria-labelledby="failTitle" aria-describedby="failMsg">
+    <div class="ok-modal">
+      <svg class="x-wrap" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="34"/><path d="M26 26 50 50"/><path d="M50 26 26 50"/></svg>
+      <h2 id="failTitle" data-i18n="failTitle"></h2>
+      <p class="sub-txt" id="failMsg"></p>
+      <button type="button" class="btn btn-blue" id="failBack" data-close data-i18n="backSlots"></button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="editOv">
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <div class="m-head"><h2 id="edTitle" data-i18n="edTitle"></h2><button class="x" data-close data-i18n-aria="close">×</button></div>
+    <div class="m-body">
+      <div class="lock" id="edLock"></div>
+      <div class="two">
+        <div><label class="f" for="edDate" data-i18n="edDate"></label><input type="date" id="edDate"></div>
+        <div><label class="f" for="edTime" data-i18n="edTime"></label><input type="time" id="edTime"><small id="edEnd"></small></div>
+      </div>
+      <label class="f" data-i18n="edMode"></label>
+      <div class="seg" data-glide="edMode"><button type="button" data-edmode="Online"></button><button type="button" data-edmode="Face-to-Face"></button></div>
+      <label class="f" for="edReason"><span data-i18n="edReason"></span> <span style="color:var(--red)">*</span></label>
+      <textarea id="edReason" maxlength="300"></textarea>
+      <div class="err" id="edErr" role="alert"></div>
+      <div class="m-foot"><button class="btn btn-line" data-close data-i18n="close"></button><button class="btn btn-blue btn-pulse" id="edSend" data-i18n="edSend"></button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="overlay" id="confOv">
+  <div class="modal sm" role="alertdialog" aria-modal="true" aria-labelledby="confTitle">
+    <div class="m-head"><h2 id="confTitle"></h2><button class="x" data-close data-i18n-aria="close">×</button></div>
+    <div class="m-body">
+      <p id="confText" style="margin-top:0"></p>
+      <div id="confReasonWrap" hidden>
+        <label class="f" for="confReason" style="margin-top:8px"><span id="confReasonLbl"></span> <span style="color:var(--red)">*</span></label>
+        <textarea id="confReason" maxlength="300"></textarea>
+        <div class="err" id="confReasonErr"></div>
+      </div>
+      <p class="hold-hint" id="confHoldHint" hidden></p>
+      <div class="m-foot"><button class="btn btn-line" data-close id="confNo"></button><button class="btn btn-danger" id="confYes"></button></div>
+    </div>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="api/db-client.js"></script>
+<script>
+/* ---------- Translations (UI text only; stored data keeps English values) ---------- */
+const T = {
+en:{
+  title:'Student Dashboard – Consultation Booking', brand:'Consultation Desk', brandSub:'Academic consultation booking', student:'Student',
+  langLabel:'Language', reset:'Reset Demo Data', logout:'Log Out', close:'Close', viewLabel:'View', viewList:'List', viewFull:'Show Full', colSubject:'Subject', colDate:'Date', viewCard:'Card',
+  tabHome:'Home', tabSlots:'Available Slots', tabReqs:'My Requests',
+  welcomeBack:'Welcome back', reqProgress:'Request Progress', schedule:'Schedule',
+  prevSlide:'Previous update', nextSlide:'Next update',
+  noEventDay:'No approved consultation on this day.',
+  uTagReminder:'Reminder', uTagApproved:'Approved Consultation', uTagSoon:'Next Few Days', uTagOpen:'New Slot Open',
+  uCtaReqs:'View in My Requests', cdTag:'Know our counsellors', cdTitle:'Not sure who to talk to?', cdDesc:'Read about each counsellor before you request a session.', cdCta:'Meet them', cdH:'Know our counsellors', cdHint:'Select a counsellor to see their details.', cdEmpty:'No counsellors found yet.', cdNoBio:'No bio added yet.', cdSubject:'Subject in charge', cdDept:'Department', cdOffice:'Office', cdPhone:'Phone', cdEmail:'Email', cdReq:'Request this counsellor', rqKnow:'Know our counsellors', uCtaSlots:'Browse Available Slots',
+  uEmptyTitle:'All caught up!', uEmptyDesc:'No new updates right now. Browse open consultation slots to book your next session.',
+  uSoonTitle:'{n} with {l}', uSoonDesc:'Coming up in the next few days — book early before it fills up.',
+  uOpenTitle:'Open slot: {s}', uOpenDesc:'Available with {l}. Click to view and reserve your slot.',
+  uAppTitle:'Confirmed with {l}', uAppDesc:'Your approved {s} consultation is scheduled.',
+  uRemTitle:'Reminder: {s}', uRemDesc:'You set a reminder for your session with {l}.',
+  infoBtn:'Updates', infoTitle:'Activity & Updates', markRead:'Mark all read', clearInfo:'Clear', infoEmpty:'No updates yet. Bookings, approvals, cancellations, and reminders will appear here.',
+  heroSlotsH:'Find a consultation hour', heroSlotsD:'Browse open slots from lecturers and counselors, or request a time that suits you.',
+  heroReqsH:'Your bookings', heroReqsD:'Track each request, find your room or meeting link once approved, and cancel if your plans change.',
+  glance:'At a glance', gOpen:'Open slots', gPending:'Awaiting reply', gApproved:'Approved',
+  searchPh:'Search by lecturer name or subject', showing:'Showing {n} of {m} open slots', showingReq:'Showing {n} of {m} requests',
+  accMode:'Consultation Mode', accSubject:'Filter by Subject', accTime:'Time of Day', accCal:'Calendar', accCoun:'Counseling',
+  accStatus:'Request Status', accFocus:'Quick Focus',
+  todM:'Morning', todA:'Night/Afternoon', customTime:'Custom time (starting from)', noSubj:'No subjects available.',
+  counChip:'All counseling slots', counHint:'Filter to counseling sessions or pick a counseling topic. Click again to show all open slots.',
+  calPrev:'Previous month', calNext:'Next month', calPick:'Showing {d}',
+  focusApproved:'Approved Upcoming', focusRejected:'Rejected', reqSlot:'Request slot', clear:'Clear Filter',
+  'mode.All':'All','mode.Online':'Online','mode.Face-to-Face':'Face-to-Face', 'st.All':'All',
+  'st.Pending':'Pending','st.Approved':'Approved','st.Rejected':'Rejected','st.Canceled':'Canceled',
+  tagCoun:'Counseling', tagCustom:'Custom request', anyLecturer:'Any available lecturer', anyCounselor:'Any available counselor',
+  bookBtn:'Book slot', noSlots:'No open slots found', noSlotsFilter:'Try different filters, clear them, or request a slot that suits you.', noSlotsAll:'Every slot is booked right now. You can request a slot instead.',
+  noReqs:'No requests yet', noReqsHint:'Book or request a slot and it will appear here.',
+  noReqsSt:'No {s} requests', noReqsStHint:'Nothing matches this filter yet.',
+  lblTime:'Time', lblMode:'Mode', lblLecturer:'Lecturer', lblSubject:'Subject', lblDate:'Date', topic:'Topic',
+  meetLink:'Meeting link', copyLink:'Copy link', room:'Office room', roomTbc:'To be confirmed by lecturer',
+  reason:'Lecturer’s reason', noReason:'No reason provided.', requested:'Requested {t}', cancelBtn:'Cancel booking',
+  delRejected:'Delete rejected request', uRemoved:'Removed the rejected request with {n} ({s}).', tRemoved:'Rejected request deleted.',
+  failTitle:'Booking Failed', rqChips:['Assignment help','Exam preparation','Project guidance','Grade clarification','Concept revision','Career advice'],
+  editBtn:'Edit', edTitle:'Request a change', edLocked:'Locked details', edLecturer:'Lecturer / Counselor', edSubject:'Subject', edDate:'New date', edTime:'New time', edEnds:'Ends at {e} (1 hour)', edMode:'Mode', edReason:'Reason for change', edSend:'Request Change',
+  edNoReason:'Enter a reason for the change.', edPast:'Choose a date and time in the future.', edLate:'Start time must be 23:00 or earlier.', chgBadge:'Change requested', uChange:'Change requested for {s} with {n}: {d}, {h}.', tChange:'Change request sent.',
+  expOptions:'Options', expHint:'Click to show options', remindBtn:'Remind me', remindedBtn:'Reminded',
+  tRemindOn:'Reminder set for your session with {n}.', tRemindOff:'Reminder turned off for {n}.',
+  bookTitle:'Book consultation slot', lockTitle:'Slot details (locked)', topicLabel:'Consultation topic',
+  suggHint:'Pick a suggestion or type your own:', topicPh:'e.g. Help understanding binary trees', topicErr:'Enter a consultation topic before booking.',
+  simTitle:'Simulate double-booking conflict', simHint:'Testing only: pretends another student booked this slot first.',
+  cancel:'Cancel', backSlots:'Back to slots',
+  bkOkTitle:'Successfully Booked!', bkOkSub:'Your consultation request has been submitted and is now pending review.',
+  rqOkTitle:'Request Sent!', rqOkSub:'Your custom slot request has been sent to the relevant lecturer or counselor.',
+  sugg:['Assignment help','Exam preparation','Project guidance','Grade clarification','Concept revision','Career advice'],
+  rqTitle:'Request a slot', rqIntro:'Can’t find a suitable slot? Tell us when you are free and a lecturer or counselor will review your request.',
+  rqCoun:'Pick counselor', rqCounPh:'Type a counselor’s name to search', rqCounHint:'Choose from the list, or start typing a name and the list narrows down.', rqCounPicked:'Selected: {n}', rqCounNone:'No counselor found for “{q}”.', rqCounNoSubj:'Counselor', rqCounErr:'Pick a counselor from the list before sending.', searchReqPh:'Search my requests by name, subject, topic, date, mode or status', noReqsQ:'No requests match “{q}”', noReqsQHint:'Try a name, subject, date, mode or status, or clear the search.', rqType:'Who would you like to see?', typeLecturer:'Lecturer', typeCounselor:'Counselor', rqDate:'Preferred date', rqTime:'Preferred time',
+  rqHour:'Sessions last one hour.', rqSubject:'Subject', rqSubjectPh:'e.g. Database Systems', rqReason:'Reason for request',
+  rqReasonPh:'Briefly describe what you need help with', rqSend:'Send request',
+  rqErr:'Please complete every field and choose a date and time that are not in the past.',
+  subjCou:['Academic Counseling','Career Counseling','Stress & Wellbeing','Study Skills'],
+  failed:'Booking failed.',
+  cSim:'This slot was just booked by another student. It has been removed from Available Slots. Choose a different slot.',
+  cGone:'This slot is no longer available. Choose a different slot.',
+  cClash:'You already have a booking with {n} ({s}–{e}) at this time.',
+  tGone:'That slot is no longer available.', tSent:'Request sent to {n}. Status: Pending.', tReqSent:'Slot request sent. Status: Pending.',
+  tCanceled:'Booking canceled. The slot is open again in Available Slots.', tCopied:'Meeting link copied to clipboard',
+  tCopyFail:'Copy failed. Select the link and copy it manually.', tReset:'Demo data restored.',
+  cfCancelT:'Cancel this booking?', cfCancelX:'Cancel your consultation with <b>{n}</b> on {d}? Any reserved slot will become available to other students again.',
+  cfCancelY:'Hold to cancel', cfCancelN:'Keep booking', cfHolding:'Keep holding...',
+  cfHoldHint:'Press and hold the button to confirm.',
+  cfReasonLbl:'Reason for canceling (sent to lecturer)', cfReasonPh:'Briefly explain why you need to cancel this approved session',
+  cfReasonErr:'Please enter a reason before canceling an approved booking.',
+  cancelReason:'Your cancellation reason',
+  cfResetT:'Reset demo data?', cfResetX:'This restores the original sample slots and requests. Anything you booked or canceled will be lost.',
+  cfResetY:'Reset data', cfResetN:'Keep my data',
+  foot:'Your lecturer reviews every request. The outcome appears under My Requests.',
+  uBooked:'Requested slot with {n} ({s}) on {d}.',
+  uCustom:'Submitted custom slot request for {s} on {d}.',
+  uCanceled:'Canceled booking with {n} ({s}) on {d}.',
+  uApproved:'Approved: consultation with {n} ({s}) is confirmed.',
+  uRejected:'Rejected: request with {n} ({s}) was declined.',
+  uRemindOn:'Reminder set for {n} ({s}) on {d}.',
+  uRemindOff:'Reminder removed for {n} ({s}).',
+  uReset:'Demo data was reset to default.'
+},
+bm:{
+  title:'Papan Pemuka Pelajar – Tempahan Konsultasi', brand:'Meja Konsultasi', brandSub:'Tempahan konsultasi akademik', student:'Pelajar',
+  langLabel:'Bahasa', reset:'Set Semula Data Demo', logout:'Log Keluar', close:'Tutup', viewLabel:'Paparan', viewList:'Senarai', viewFull:'Papar Penuh', colSubject:'Subjek', colDate:'Tarikh', viewCard:'Kad',
+  tabHome:'Utama', tabSlots:'Slot Tersedia', tabReqs:'Permohonan Saya',
+  welcomeBack:'Selamat kembali', reqProgress:'Kemajuan Permohonan', schedule:'Jadual',
+  prevSlide:'Kemas kini sebelumnya', nextSlide:'Kemas kini seterusnya',
+  noEventDay:'Tiada konsultasi yang diluluskan pada hari ini.',
+  uTagReminder:'Peringatan', uTagApproved:'Konsultasi Diluluskan', uTagSoon:'Beberapa Hari Lagi', uTagOpen:'Slot Baharu Dibuka',
+  uCtaReqs:'Lihat di Permohonan Saya', cdTag:'Kenali kaunselor kami', cdTitle:'Tidak pasti mahu jumpa siapa?', cdDesc:'Baca tentang setiap kaunselor sebelum memohon sesi.', cdCta:'Kenali mereka', cdH:'Kenali kaunselor kami', cdHint:'Pilih kaunselor untuk melihat butiran.', cdEmpty:'Belum ada kaunselor.', cdNoBio:'Belum ada bio.', cdSubject:'Subjek dikendalikan', cdDept:'Jabatan', cdOffice:'Pejabat', cdPhone:'Telefon', cdEmail:'E-mel', cdReq:'Mohon kaunselor ini', rqKnow:'Kenali kaunselor kami', uCtaSlots:'Layari Slot Tersedia',
+  uEmptyTitle:'Tiada kemas kini baharu', uEmptyDesc:'Layari slot konsultasi yang dibuka untuk menempah sesi seterusnya.',
+  uSoonTitle:'{n} bersama {l}', uSoonDesc:'Akan datang dalam beberapa hari lagi — tempah awal sebelum penuh.',
+  uOpenTitle:'Slot dibuka: {s}', uOpenDesc:'Tersedia bersama {l}. Klik untuk melihat dan menempah slot anda.',
+  uAppTitle:'Disahkan bersama {l}', uAppDesc:'Konsultasi {s} anda yang diluluskan telah dijadualkan.',
+  uRemTitle:'Peringatan: {s}', uRemDesc:'Anda menetapkan peringatan untuk sesi bersama {l}.',
+  infoBtn:'Kemas Kini', infoTitle:'Aktiviti & Kemas Kini', markRead:'Tanda dibaca', clearInfo:'Kosongkan', infoEmpty:'Tiada kemas kini lagi. Tempahan, kelulusan, pembatalan dan peringatan akan dipaparkan di sini.',
+  heroSlotsH:'Cari waktu konsultasi', heroSlotsD:'Layari slot terbuka daripada pensyarah dan kaunselor, atau mohon masa yang sesuai dengan anda.',
+  heroReqsH:'Tempahan anda', heroReqsD:'Jejaki setiap permohonan, dapatkan bilik atau pautan mesyuarat selepas diluluskan, dan batalkan jika rancangan anda berubah.',
+  glance:'Sepintas lalu', gOpen:'Slot terbuka', gPending:'Menunggu jawapan', gApproved:'Diluluskan',
+  searchPh:'Cari mengikut nama pensyarah atau subjek', showing:'Memaparkan {n} daripada {m} slot terbuka', showingReq:'Memaparkan {n} daripada {m} permohonan',
+  accMode:'Mod Konsultasi', accSubject:'Tapis mengikut Subjek', accTime:'Waktu Hari', accCal:'Kalendar', accCoun:'Kaunseling',
+  accStatus:'Status Permohonan', accFocus:'Fokus Pantas',
+  todM:'Pagi', todA:'Petang/Malam', customTime:'Masa tersuai (bermula dari)', noSubj:'Tiada subjek tersedia.',
+  counChip:'Semua slot kaunseling', counHint:'Tapis kepada sesi kaunseling atau pilih topik kaunseling. Klik sekali lagi untuk melihat semua slot terbuka.',
+  calPrev:'Bulan sebelumnya', calNext:'Bulan seterusnya', calPick:'Memaparkan {d}',
+  focusApproved:'Diluluskan Akan Datang', focusRejected:'Ditolak', reqSlot:'Mohon slot', clear:'Kosongkan Penapis',
+  'mode.All':'Semua','mode.Online':'Dalam talian','mode.Face-to-Face':'Bersemuka', 'st.All':'Semua',
+  'st.Pending':'Menunggu','st.Approved':'Diluluskan','st.Rejected':'Ditolak','st.Canceled':'Dibatalkan',
+  tagCoun:'Kaunseling', tagCustom:'Permohonan tersuai', anyLecturer:'Mana-mana pensyarah yang ada', anyCounselor:'Mana-mana kaunselor yang ada',
+  bookBtn:'Tempah slot', noSlots:'Tiada slot terbuka dijumpai', noSlotsFilter:'Cuba penapis lain, kosongkan penapis, atau mohon slot yang sesuai dengan anda.', noSlotsAll:'Semua slot telah ditempah buat masa ini. Anda boleh memohon slot.',
+  noReqs:'Tiada permohonan lagi', noReqsHint:'Tempah atau mohon slot dan ia akan dipaparkan di sini.',
+  noReqsSt:'Tiada permohonan {s}', noReqsStHint:'Belum ada yang sepadan dengan penapis ini.',
+  lblTime:'Masa', lblMode:'Mod', lblLecturer:'Pensyarah', lblSubject:'Subjek', lblDate:'Tarikh', topic:'Topik',
+  meetLink:'Pautan mesyuarat', copyLink:'Salin pautan', room:'Bilik pejabat', roomTbc:'Akan disahkan oleh pensyarah',
+  reason:'Sebab daripada pensyarah', noReason:'Tiada sebab diberikan.', requested:'Dimohon pada {t}', cancelBtn:'Batalkan tempahan',
+  delRejected:'Padam permohonan ditolak', uRemoved:'Permohonan ditolak dengan {n} ({s}) telah dipadam.', tRemoved:'Permohonan ditolak dipadam.',
+  failTitle:'Tempahan Gagal', rqChips:['Bantuan tugasan','Persediaan peperiksaan','Bimbingan projek','Penjelasan gred','Ulang kaji konsep','Nasihat kerjaya'],
+  editBtn:'Edit', edTitle:'Mohon perubahan', edLocked:'Butiran dikunci', edLecturer:'Pensyarah / Kaunselor', edSubject:'Subjek', edDate:'Tarikh baharu', edTime:'Masa baharu', edEnds:'Tamat pada {e} (1 jam)', edMode:'Mod', edReason:'Sebab perubahan', edSend:'Mohon Perubahan',
+  edNoReason:'Masukkan sebab perubahan.', edPast:'Pilih tarikh dan masa akan datang.', edLate:'Masa mula mestilah 23:00 atau lebih awal.', chgBadge:'Perubahan dimohon', uChange:'Perubahan dimohon untuk {s} dengan {n}: {d}, {h}.', tChange:'Permohonan perubahan dihantar.',
+  expOptions:'Pilihan', expHint:'Klik untuk lihat pilihan', remindBtn:'Ingatkan saya', remindedBtn:'Diingatkan',
+  tRemindOn:'Peringatan ditetapkan untuk sesi dengan {n}.', tRemindOff:'Peringatan dimatikan untuk {n}.',
+  bookTitle:'Tempah slot konsultasi', lockTitle:'Butiran slot (dikunci)', topicLabel:'Topik konsultasi',
+  suggHint:'Pilih cadangan atau taip sendiri:', topicPh:'cth. Bantuan memahami pokok binari', topicErr:'Masukkan topik konsultasi sebelum menempah.',
+  simTitle:'Simulasi konflik tempahan berganda', simHint:'Untuk ujian sahaja: berpura-pura pelajar lain menempah slot ini dahulu.',
+  cancel:'Batal', backSlots:'Kembali ke slot',
+  bkOkTitle:'Berjaya Ditempah!', bkOkSub:'Permohonan konsultasi anda telah dihantar dan sedang menunggu semakan.',
+  rqOkTitle:'Permohonan Dihantar!', rqOkSub:'Permohonan slot tersuai anda telah dihantar kepada pensyarah atau kaunselor yang berkenaan.',
+  sugg:['Bantuan tugasan','Persediaan peperiksaan','Bimbingan projek','Penjelasan gred','Ulang kaji konsep','Nasihat kerjaya'],
+  rqTitle:'Mohon slot', rqIntro:'Tidak jumpa slot yang sesuai? Beritahu kami bila anda lapang dan pensyarah atau kaunselor akan menyemak permohonan anda.',
+  rqCoun:'Pilih kaunselor', rqCounPh:'Taip nama kaunselor untuk mencari', rqCounHint:'Pilih daripada senarai, atau mula menaip nama dan senarai akan dikecilkan.', rqCounPicked:'Dipilih: {n}', rqCounNone:'Tiada kaunselor dijumpai untuk “{q}”.', rqCounNoSubj:'Kaunselor', rqCounErr:'Pilih seorang kaunselor daripada senarai sebelum menghantar.', searchReqPh:'Cari permohonan saya mengikut nama, subjek, topik, tarikh, mod atau status', noReqsQ:'Tiada permohonan sepadan dengan “{q}”', noReqsQHint:'Cuba nama, subjek, tarikh, mod atau status, atau kosongkan carian.', rqType:'Siapa yang ingin anda temui?', typeLecturer:'Pensyarah', typeCounselor:'Kaunselor', rqDate:'Tarikh pilihan', rqTime:'Masa pilihan',
+  rqHour:'Setiap sesi berlangsung selama satu jam.', rqSubject:'Subjek', rqSubjectPh:'cth. Sistem Pangkalan Data', rqReason:'Sebab permohonan',
+  rqReasonPh:'Terangkan secara ringkas bantuan yang anda perlukan', rqSend:'Hantar permohonan',
+  rqErr:'Sila lengkapkan semua medan dan pilih tarikh serta masa yang bukan di masa lampau.',
+  subjCou:['Kaunseling Akademik','Kaunseling Kerjaya','Tekanan & Kesejahteraan','Kemahiran Belajar'],
+  failed:'Tempahan gagal.',
+  cSim:'Slot ini baru sahaja ditempah oleh pelajar lain. Ia telah dialihkan daripada Slot Tersedia. Sila pilih slot lain.',
+  cGone:'Slot ini tidak lagi tersedia. Sila pilih slot lain.',
+  cClash:'Anda sudah mempunyai tempahan dengan {n} ({s}–{e}) pada masa ini.',
+  tGone:'Slot itu tidak lagi tersedia.', tSent:'Permohonan dihantar kepada {n}. Status: Menunggu.', tReqSent:'Permohonan slot dihantar. Status: Menunggu.',
+  tCanceled:'Tempahan dibatalkan. Slot dibuka semula dalam Slot Tersedia.', tCopied:'Pautan mesyuarat disalin ke papan klip',
+  tCopyFail:'Penyalinan gagal. Pilih pautan dan salin secara manual.', tReset:'Data demo dipulihkan.',
+  cfCancelT:'Batalkan tempahan ini?', cfCancelX:'Batalkan konsultasi anda dengan <b>{n}</b> pada {d}? Mana-mana slot yang ditempah akan tersedia semula untuk pelajar lain.',
+  cfCancelY:'Tahan untuk batal', cfCancelN:'Kekalkan tempahan', cfHolding:'Terus tahan...',
+  cfHoldHint:'Tekan dan tahan butang untuk mengesahkan.',
+  cfReasonLbl:'Sebab pembatalan (dihantar kepada pensyarah)', cfReasonPh:'Terangkan secara ringkas mengapa anda perlu membatalkan sesi ini',
+  cfReasonErr:'Sila masukkan sebab sebelum membatalkan tempahan yang telah diluluskan.',
+  cancelReason:'Sebab pembatalan anda',
+  cfResetT:'Set semula data demo?', cfResetX:'Ini memulihkan slot dan permohonan contoh yang asal. Semua tempahan atau pembatalan anda akan hilang.',
+  cfResetY:'Set semula data', cfResetN:'Kekalkan data saya',
+  foot:'Pensyarah anda menyemak setiap permohonan. Keputusan akan dipaparkan di bawah Permohonan Saya.',
+  uBooked:'Slot ditempah dengan {n} ({s}) pada {d}.',
+  uCustom:'Permohonan slot tersuai dihantar untuk {s} pada {d}.',
+  uCanceled:'Tempahan dengan {n} ({s}) pada {d} dibatalkan.',
+  uApproved:'Diluluskan: konsultasi dengan {n} ({s}) disahkan.',
+  uRejected:'Ditolak: permohonan dengan {n} ({s}) tidak diluluskan.',
+  uRemindOn:'Peringatan ditetapkan untuk {n} ({s}) pada {d}.',
+  uRemindOff:'Peringatan dipadam untuk {n} ({s}).',
+  uReset:'Data demo telah ditetapkan semula.'
+}};
+const LANG_KEY = 'cb_lang';
+let lang = localStorage.getItem(LANG_KEY) === 'bm' ? 'bm' : 'en';
+const t = (k, p) => { let s = T[lang][k] ?? T.en[k] ?? k; if (p) for (const x in p) s = s.split('{' + x + '}').join(p[x]); return s; };
+
+const K = { users:'cb_users', slots:'cb_slots', reqs:'cb_requests', session:'cb_session', reminders:'cb_reminders', updates:'cb_updates' };
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const today = () => ymd(new Date());
+const LINK = 'https://meet.google.com/';
+const ROOM = { s1:'Block C, Room C3-12', s4:'Block A, Room A1-07', s6:'Block D, Room D2-03', s8:'Block C, Room C3-12', s11:'Block A, Room A1-07', s13:'Block D, Room D2-03', c2:'Student Wellness Centre, Room W1-02', c3:'Student Wellness Centre, Room W1-04' };
+const MEET = { s2:'dbs-kmk-vpa', s3:'web-prg-zqe', s5:'aii-cns-mtr', s7:'fyp-tan-hlx', s9:'dbs-lim-qwe', s10:'web-frd-rty', s12:'aii-prn-plm', c1:'cns-acd-sit', c4:'cns-stu-jtn' };
+const mk = (id,lec,subject,day,start,end,mode,status,type='Lecturer') => ({
+  id, type, lecturerName:lec, subject, date:iso(day), startTime:start, endTime:end, mode, status,
+  room: mode === 'Face-to-Face' ? ROOM[id] : '', meetingLink: mode === 'Online' ? LINK + MEET[id] : ''
+});
+const counselSlots = () => [
+  mk('c1','Ms. Siti Aminah','Academic Counseling',2,'10:00','11:00','Online','Open','Counseling'),
+  mk('c2','Mr. Joseph Tan','Career Counseling',3,'14:00','15:00','Face-to-Face','Open','Counseling'),
+  mk('c3','Ms. Siti Aminah','Stress & Wellbeing',4,'16:00','17:00','Face-to-Face','Open','Counseling'),
+  mk('c4','Mr. Joseph Tan','Study Skills',6,'20:00','21:00','Online','Open','Counseling')
+];
+function seed() {
+  const users = [
+    { id:'S1001', name:'Aisyah Rahman', role:'student', email:'aisyah@student.uum.edu.my' },
+    { id:'L2001', name:'Dr. Aminah Hassan', role:'lecturer', email:'aminah@uum.edu.my' },
+    { id:'L2002', name:'Prof. Lim Wei Jie', role:'lecturer', email:'limwj@uum.edu.my' }
+  ];
+  const slots = [
+    { id:'s1', type:'Lecturer', lecturerId:'L2001', lecturerName:'Dr. Aminah Hassan', subject:'Data Structures', date:iso(1), startTime:'09:00', endTime:'10:00', mode:'Face-to-Face', status:'Booked', room:'Block C, Room C3-12', meetingLink:'' },
+    { id:'s2', type:'Lecturer', lecturerId:'L2001', lecturerName:'Dr. Aminah Hassan', subject:'Data Structures', date:iso(2), startTime:'14:00', endTime:'15:00', mode:'Online', status:'Open', room:'', meetingLink:'https://meet.google.com/ds-amh-101' },
+    { id:'s3', type:'Lecturer', lecturerId:'L2002', lecturerName:'Prof. Lim Wei Jie', subject:'Database Systems', date:iso(3), startTime:'10:00', endTime:'11:00', mode:'Face-to-Face', status:'Booked', room:'SOC Room 4.02', meetingLink:'' },
+    { id:'s4', type:'Lecturer', lecturerId:'L2002', lecturerName:'Prof. Lim Wei Jie', subject:'Database Systems', date:iso(4), startTime:'15:00', endTime:'16:00', mode:'Online', status:'Open', room:'', meetingLink:'https://meet.google.com/dbs-lim-202' }
+  ];
+  const now = Date.now(), h = 3600000;
+  const reqs = [
+    { id:'r1', slotId:'s1', isCustom:false, studentId:'S1001', studentName:'Aisyah Rahman', lecturerId:'L2001', lecturerName:'Dr. Aminah Hassan', targetType:'Lecturer', date:iso(1), startTime:'09:00', endTime:'10:00', mode:'Face-to-Face', subject:'Data Structures', topic:'Binary tree traversal revision', status:'Approved', rejectionReason:'', createdAt:now - 20*h },
+    { id:'r2', slotId:'s3', isCustom:false, studentId:'S1001', studentName:'Aisyah Rahman', lecturerId:'L2002', lecturerName:'Prof. Lim Wei Jie', targetType:'Lecturer', date:iso(3), startTime:'10:00', endTime:'11:00', mode:'Face-to-Face', subject:'Database Systems', topic:'Normalisation and ER diagram review', status:'Pending', rejectionReason:'', createdAt:now - 2*h },
+    { id:'r3', slotId:'s2', isCustom:false, studentId:'S1001', studentName:'Aisyah Rahman', lecturerId:'L2001', lecturerName:'Dr. Aminah Hassan', targetType:'Lecturer', date:iso(2), startTime:'14:00', endTime:'15:00', mode:'Online', subject:'Data Structures', topic:'Questions about assignment 2 recursion', status:'Rejected', rejectionReason:'Sorry, I have an urgent faculty meeting during this time. Please choose another slot.', createdAt:now - 30*h }
+  ];
+  const updates = [
+    { id:'u1', type:'Approved', key:'uApproved', params:{ n:'Dr. Aminah Hassan', s:'Data Structures' }, ts:now - 18*h, read:false },
+    { id:'u2', type:'Rejected', key:'uRejected', params:{ n:'Dr. Aminah Hassan', s:'Data Structures' }, ts:now - 26*h, read:true }
+  ];
+  write(K.users, users);
+  write(K.slots, slots);
+  write(K.reqs, reqs);
+  write(K.reminders, []);
+  write(K.updates, updates);
+}
+if (!(window.DB && DB.isHttp())) {
+  if (!localStorage.getItem(K.slots)) seed();
+  if (!localStorage.getItem(K.reminders)) write(K.reminders, []);
+  if (!localStorage.getItem(K.updates)) write(K.updates, []);
+}
+
+const getSlots = () => read(K.slots, []);
+const getReqs = () => read(K.reqs, []);
+const getReminders = () => read(K.reminders, []);
+const getUpdates = () => read(K.updates, []);
+const me = () => { const s = read(K.session, {}) || {}; return read(K.users, []).find(x => x.id === (s.userId || s.id)) || { id: s.userId || s.id || '', name: s.name || '' }; };
+const myReqs = () => getReqs().filter(r => r.studentId === me().id);
+const slotById = id => getSlots().find(s => s.id === id);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = n => n.replace(/^(Dr|Prof|Mr|Ms|Mrs)\.?\s+/i,'').split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase();
+const loc = () => lang === 'bm' ? 'ms-MY' : 'en-GB';
+const dObj = d => new Date(d + 'T00:00');
+const fmtDate = d => dObj(d).toLocaleDateString(loc(), { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+const fmtStamp = ts => new Date(ts).toLocaleString(loc(), { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+const dateBlock = d => d ? `<div class="dt"><b>${dObj(d).getDate()}</b><span>${dObj(d).toLocaleDateString(loc(),{month:'short'})}</span><i>${dObj(d).toLocaleDateString(loc(),{weekday:'long'})}</i></div>` : '<div class="dt"></div>';
+const toMin = x => { const [h,m] = x.split(':').map(Number); return h*60+m; };
+const fromMin = n => { n = Math.min(n, 1439); return String(Math.floor(n/60)).padStart(2,'0') + ':' + String(n%60).padStart(2,'0'); };
+const sortSlots = (a,b) => (a.date+a.startTime).localeCompare(b.date+b.startTime);
+const modeTxt = m => `<span class="mode ${m==='Online'?'m-online':''}">${t('mode.'+m)}</span>`;
+const lockIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const bellIco = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9Z" fill="currentColor" fill-opacity=".14"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+const calMiniIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+const clkMiniIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const pinMiniIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+function info(r) {
+  const s = r.slotId && slotById(r.slotId);
+  if (s) return { name:s.lecturerName, subject:s.subject, date:s.date, start:s.startTime, end:s.endTime, mode:s.mode, room:s.room, link:s.meetingLink, counsel:s.type === 'Counseling', custom:false };
+  return { name:r.lecturerName || t(r.targetType === 'Counselor' ? 'anyCounselor' : 'anyLecturer'), subject:r.subject, date:r.date, start:r.startTime, end:r.endTime, mode:r.mode, room:r.room, link:r.meetingLink, counsel:r.targetType === 'Counselor', custom:true };
+}
+function clashFor(date, start, end) {
+  return myReqs().filter(r => r.status === 'Pending' || r.status === 'Approved').map(info)
+    .find(o => o.date === date && toMin(o.start) < toMin(end) && toMin(start) < toMin(o.end));
+}
+
+function addUpdate(type, key, params = {}) {
+  const list = getUpdates();
+  list.unshift({ id:'u' + Date.now() + Math.random().toString(16).slice(2,5), type, key, params, ts:Date.now(), read:false });
+  write(K.updates, list.slice(0, 30));
+  renderInfoMenu();
+  if (state.tab === 'home') renderHomeProgress();
+}
+
+function renderInfoMenu() {
+  const list = getUpdates();
+  const unread = list.filter(x => !x.read).length;
+  const badge = $('infoBadge');
+  badge.textContent = unread;
+  badge.hidden = unread === 0;
+  badge.classList.toggle('pulse', unread > 0);
+  $('infoList').innerHTML = list.length ? list.map(u => {
+    const dotCls = u.read ? 't-Read' : ('t-' + u.type);
+    const msg = u.key ? t(u.key, u.params) : esc(u.text || '');
+    return `<div class="om-item ${u.read ? '' : 'unread'}" role="menuitem">
+      <span class="om-dot ${dotCls}"></span>
+      <div class="om-txt"><p>${esc(msg)}</p><small>${fmtStamp(u.ts)}</small></div>
+    </div>`;
+  }).join('') : `<div class="om-empty">${t('infoEmpty')}</div>`;
+}
+
+function toggleInfoMenu(force) {
+  const menu = $('infoMenu'), btn = $('infoBtn');
+  const open = typeof force === 'boolean' ? force : !menu.classList.contains('open');
+  menu.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open);
+}
+
+const CHECK_SVG = '<svg class="toast-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle class="toast-circle" cx="12" cy="12" r="10"/><path class="toast-check" d="M7 12.5 10.5 16 17 8.5"/></svg>';
+function toast(msg, isErr) {
+  const el = document.createElement('div'); el.className = 'toast' + (isErr ? ' err' : ' draw-ok play');
+  if (!isErr) el.insertAdjacentHTML('beforeend', CHECK_SVG);
+  const sp = document.createElement('span'); sp.textContent = msg; el.appendChild(sp);
+  $('toasts').appendChild(el); setTimeout(() => el.remove(), 3400);
+}
+function copyText(text) {
+  const done = () => toast(t('tCopied'));
+  const fallback = () => { const a = document.createElement('textarea'); a.value = text; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch { toast(t('tCopyFail'), true); } a.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+}
+
+const now0 = new Date();
+const TAB_ORDER = ['home','slots','reqs'];
+const state = {
+  tab:'home', q:'', mode:'All', subjects:[], tod:null, time:'', date:null, counsel:false, counselSubj:null,
+  status:'All', focus:null, cal:{ y:now0.getFullYear(), m:now0.getMonth() },
+  homeCal:{ y:now0.getFullYear(), m:now0.getMonth() }, homeDate:today(),
+  updIdx:0, updSlides:[],
+  open:{ mode:true, subject:false, coun:false, time:false, cal:false, status:false, focus:false },
+  view:{ slots:'list', reqs:'list' }, exp:new Set(), bookId:null, conflict:null, conf:null, qReq:'', rq:{ type:'Lecturer', mode:'Online', coun:null }
+};
+
+/* ---------- HOME PAGE LOGIC ---------- */
+const UPD_MS = 6000;
+let updTimer = null, updPaused = false, updStart = 0, updRem = UPD_MS;
+
+function clearUpdTimer() {
+  if (updTimer) { clearTimeout(updTimer); updTimer = null; }
+}
+function scheduleUpd(ms) {
+  clearUpdTimer();
+  if (state.tab !== 'home' || state.updSlides.length <= 1) return;
+  updRem = ms;
+  updStart = Date.now();
+  if (!updPaused) {
+    updTimer = setTimeout(() => stepSlide(1), ms);
+  }
+}
+
+/* ---------- Know our counsellors ---------- */
+let counData = null, counSel = null, rqDraft = null;
+async function loadStaff() {
+  if (!(window.DB && DB.isHttp())) return;
+  try {
+    const list = await (await fetch('api/counsellors.php', { cache:'no-store' })).json();
+    if (Array.isArray(list)) { counData = list; renderCounDir(); }
+  } catch (e) { console.warn('counsellors.php not available', e); }
+}
+function directory() {
+  return counselorUsers().map(u => ({ ...u, subjects:[u.subject].filter(Boolean) }));
+}
+function renderCounDir() {
+  const list = directory(), cur = list.find(c => c.name === counSel);
+  $('cdList').innerHTML = list.length ? list.map(c => `<button type="button" class="cd-pick${c === cur ? ' on' : ''}" data-cdpick="${esc(c.name)}" aria-pressed="${c === cur}"><span class="cd-av">${esc(initials(c.name))}</span><span><b>${esc(c.name)}</b><small>${esc(c.subjects.join(', ') || t('rqCounNoSubj'))}</small></span></button>`).join('') : `<p>${t('cdEmpty')}</p>`;
+  if (!cur) { $('cdInfo').innerHTML = `<p>${t('cdHint')}</p>`; return; }
+  const rows = [['cdSubject', cur.subjects.join(', ')], ['cdDept', cur.dept], ['cdOffice', cur.office], ['cdPhone', cur.phone], ['cdEmail', cur.email]];
+  $('cdInfo').innerHTML = `<h4>${esc(cur.name)}</h4><p>${esc(cur.bio || t('cdNoBio'))}</p><dl>${rows.map(([k, v]) => `<dt>${t(k)}</dt><dd>${esc(v || '—')}</dd>`).join('')}</dl><button type="button" class="btn btn-blue" data-cdreq="${esc(cur.name)}">${t('cdReq')}</button>`;
+}
+function goCounDir() {
+  setTab('home');
+  setTimeout(() => $('counDir').scrollIntoView({ behavior: REDUCED() ? 'auto' : 'smooth' }), 350);
+}
+$('rqKnow').onclick = () => {
+  rqDraft = { date:$('rqDate').value, time:$('rqTime').value, subject:$('rqSubject').value, reason:$('rqReason').value, mode:state.rq.mode };
+  closeOv('reqOv'); goCounDir();
+};
+$('counDir').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cdpick) {
+    counSel = b.dataset.cdpick; renderCounDir();
+    if (matchMedia('(max-width:720px)').matches) $('cdInfo').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+  if (b.dataset.cdreq) {
+    openReq(); state.rq.type = 'Counselor';
+    if (rqDraft) {
+      $('rqDate').value = rqDraft.date; $('rqTime').value = rqDraft.time; $('rqSubject').value = rqDraft.subject; $('rqReason').value = rqDraft.reason;
+      state.rq.mode = rqDraft.mode; rqDraft = null;
+    }
+    syncRq(); pickCoun(b.dataset.cdreq); syncGlides(true);
+  }
+};
+
+function buildHomeSlides() {
+  const slides = [], seen = new Set();
+  const add = sl => { if (seen.has(sl.kind)) return; seen.add(sl.kind); slides.push(sl); };
+  const d0 = new Date(), td = today(), soonLimit = iso(3);
+  const nowHM = String(d0.getHours()).padStart(2, '0') + ':' + String(d0.getMinutes()).padStart(2, '0');
+  const upcoming = (date, end) => !!date && (date > td || (date === td && end >= nowHM));
+  const rems = getReminders();
+  const live = myReqs().map(r => ({ r, i:info(r) })).filter(x => upcoming(x.i.date, x.i.end));
+  const byWhen = (a, b) => (a.i.date + a.i.start).localeCompare(b.i.date + b.i.start);
+  const openSlots = scope().sort(sortSlots).filter(s => upcoming(s.date, s.endTime));
+
+  const rem = live.filter(x => rems.includes(x.r.id) && (x.r.status === 'Pending' || x.r.status === 'Approved')).sort(byWhen)[0];
+  if (rem) add({
+    kind:'reminder', tag:t('uTagReminder'),
+    title:t('uRemTitle', { s:rem.i.subject }),
+    desc:t('uRemDesc', { l:rem.i.name }),
+    date:fmtDate(rem.i.date), time:`${rem.i.start} – ${rem.i.end}`, modeLabel:t('mode.' + rem.i.mode),
+    cta:t('uCtaReqs'), action:() => { state.status = rem.r.status; state.focus = null; setTab('reqs'); }
+  });
+
+  const app = live.filter(x => x.r.status === 'Approved').sort(byWhen)[0];
+  if (app) add({
+    kind:'approved', tag:t('uTagApproved'),
+    title:t('uAppTitle', { l:app.i.name }),
+    desc:t('uAppDesc', { s:app.i.subject }),
+    date:fmtDate(app.i.date), time:`${app.i.start} – ${app.i.end}`, modeLabel:t('mode.' + app.i.mode),
+    cta:t('uCtaReqs'), action:() => { state.status = 'Approved'; state.focus = null; setTab('reqs'); }
+  });
+
+  const soonSlot = openSlots.find(sl => sl.date <= soonLimit);
+  if (soonSlot) add({
+    kind:'soon', tag:t('uTagSoon'),
+    title:t('uSoonTitle', { n:soonSlot.subject, l:soonSlot.lecturerName }),
+    desc:t('uSoonDesc'),
+    date:fmtDate(soonSlot.date), time:`${soonSlot.startTime} – ${soonSlot.endTime}`, modeLabel:t('mode.' + soonSlot.mode),
+    cta:t('uCtaSlots'), action:() => setTab('slots')
+  });
+
+  const openSlot = openSlots.find(sl => sl.date > soonLimit) || openSlots.find(sl => !soonSlot || sl.id !== soonSlot.id);
+  if (openSlot) add({
+    kind:'open', tag:t('uTagOpen'),
+    title:t('uOpenTitle', { s:openSlot.subject }),
+    desc:t('uOpenDesc', { l:openSlot.lecturerName }),
+    date:fmtDate(openSlot.date), time:`${openSlot.startTime} – ${openSlot.endTime}`, modeLabel:t('mode.' + openSlot.mode),
+    cta:t('uCtaSlots'), action:() => setTab('slots')
+  });
+
+  if (!slides.length) {
+    slides.push({
+      kind:'open', tag:t('uTagOpen'),
+      title:t('uEmptyTitle'), desc:t('uEmptyDesc'),
+      date:'', time:'', modeLabel:'',
+      cta:t('uCtaSlots'), action:() => setTab('slots')
+    });
+  }
+  slides.push({ kind:'counsel', tag:t('cdTag'), title:t('cdTitle'), desc:t('cdDesc'), date:'', time:'', modeLabel:'', cta:t('cdCta'), action:() => goCounDir() });
+  return slides;
+}
+
+function restartUpdTimer() {
+  const bar = $('updBar');
+  if (bar) {
+    bar.classList.remove('run');
+    void bar.offsetWidth;
+    if (!REDUCED() && state.tab === 'home' && state.updSlides.length > 1) bar.classList.add('run');
+  }
+  updPaused = $('updCard') ? $('updCard').matches(':hover') : false;
+  scheduleUpd(UPD_MS);
+}
+
+function renderUpdSlide(dir = 0) {
+  const slides = state.updSlides;
+  if (!slides.length) return;
+  const idx = state.updIdx % slides.length;
+  const s = slides[idx];
+  const card = $('updCard');
+  const prevKind = card.dataset.kind;
+  card.dataset.kind = s.kind;
+  if (prevKind !== s.kind) { card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap'); }
+  const multi = slides.length > 1;
+  $('updPrev').disabled = !multi;
+  $('updNext').disabled = !multi;
+
+  const metaHTML = s.date ? `
+    <div class="upd-meta">
+      <span class="upd-m">${calMiniIco}${esc(s.date)}</span>
+      <span class="upd-m">${clkMiniIco}${esc(s.time)}</span>
+      <span class="upd-m">${pinMiniIco}${esc(s.modeLabel)}</span>
+    </div>` : '';
+
+  const vp = $('updViewport');
+  vp.innerHTML = `<button type="button" class="upd-slide" id="updSlideBtn">
+    <div class="upd-top">
+      <h3 class="upd-topic">${esc(s.tag)}</h3>
+      ${multi ? `<span class="upd-idx">${String(idx+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}</span>` : ''}
+    </div>
+    <div class="upd-info">
+      <p class="upd-title">${esc(s.title)}</p>
+      <p class="upd-desc">${esc(s.desc)}</p>
+      ${metaHTML}
+    </div>
+    <div class="upd-foot">
+      <span class="upd-cta">${esc(s.cta)} →</span>
+    </div>
+  </button>`;
+  if (dir && !REDUCED() && vp.animate) {
+    vp.animate([{ opacity:0, transform:`translateX(${dir * 26}px)` }, { opacity:1, transform:'translateX(0)' }], { duration:340, easing:EASE });
+  }
+  $('updSlideBtn').onclick = () => s.action && s.action();
+  $('updDots').innerHTML = multi ? slides.map((_, i) => `<button type="button" class="upd-dot ${i === idx ? 'on' : ''}" data-upddot="${i}" aria-label="${i+1}"></button>`).join('') : '';
+  restartUpdTimer();
+}
+
+function stepSlide(dir) {
+  if (state.updSlides.length <= 1) return;
+  state.updIdx = (state.updIdx + dir + state.updSlides.length) % state.updSlides.length;
+  renderUpdSlide(dir);
+}
+
+function renderHomeProgress() {
+  const upds = getUpdates();
+  const hasUnread = types => upds.some(u => !u.read && types.includes(u.type));
+  $('dotPending').hidden = !hasUnread(['Booked']);
+  $('dotApproved').hidden = !hasUnread(['Approved']);
+  $('dotRejected').hidden = !hasUnread(['Rejected']);
+}
+
+/* ---------- SCHEDULE LIQUID DATE SLIDE ---------- */
+let hcalAnims = [];
+function stopHcalAnims() {
+  hcalAnims.forEach(a => { try { a.cancel(); } catch {} });
+  hcalAnims = [];
+}
+function gridRelRect(grid, el) {
+  const gr = grid.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x:r.left - gr.left - grid.clientLeft, y:r.top - gr.top - grid.clientTop, w:r.width, h:r.height };
+}
+function putBox(el, b) {
+  el.style.width = b.w + 'px'; el.style.height = b.h + 'px';
+  el.style.transform = `translate(${b.x}px,${b.y}px)`;
+}
+function syncHcalLiquid(fadeIn = false) {
+  const grid = $('homeCal').querySelector('.hcal-grid');
+  if (!grid) return;
+  const blob = grid.querySelector('.hcal-liquid'), trail = grid.querySelector('.hcal-liquid-trail'), sel = grid.querySelector('.hcal-d.sel');
+  stopHcalAnims();
+  if (!blob || !trail || !sel) { grid.classList.remove('has-liquid'); if (blob) blob.style.opacity = '0'; if (trail) trail.style.opacity = '0'; return; }
+  const to = gridRelRect(grid, sel);
+  putBox(blob, to); putBox(trail, to);
+  blob.style.borderRadius = '10px'; blob.style.opacity = '1'; trail.style.opacity = '0';
+  grid.classList.add('has-liquid');
+  if (fadeIn && !REDUCED() && blob.animate) {
+    const a = blob.animate([{ opacity:0, transform:`translate(${to.x}px,${to.y}px) scale(.72)` }, { opacity:1, transform:`translate(${to.x}px,${to.y}px) scale(1)` }], { duration:260, easing:EASE });
+    hcalAnims = [a]; a.onfinish = () => { if (hcalAnims[0] === a) hcalAnims = []; };
+  }
+}
+function liquidFrame(from, to, pLead, pTrail, radius, squash = 0) {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const w0 = from.w + (to.w - from.w) * pLead, h0 = from.h + (to.h - from.h) * pLead;
+  const xA = from.x + dx * pTrail, xB = from.x + dx * pLead, yA = from.y + dy * pTrail, yB = from.y + dy * pLead;
+  let x = Math.min(xA, xB), w = Math.abs(xB - xA) + w0, y = Math.min(yA, yB), h = Math.abs(yB - yA) + h0;
+  const maxW = w0 + Math.min(Math.abs(xB - xA), w0 * 1.45), maxH = h0 + Math.min(Math.abs(yB - yA), h0 * 1.15);
+  if (w > maxW) { if (dx >= 0) x = (x + w) - maxW; w = maxW; }
+  if (h > maxH) { if (dy >= 0) y = (y + h) - maxH; h = maxH; }
+  if (squash > 0) {
+    const s = Math.min(1, Math.hypot(dx, dy) / (w0 * 3)) * squash, sq = 4.5 * s;
+    if (Math.abs(dx) >= Math.abs(dy)) { y += sq * 0.5; h = Math.max(20, h - sq); }
+    else { x += sq * 0.5; w = Math.max(20, w - sq); }
+  }
+  return { transform:`translate(${x}px,${y}px)`, width:`${w}px`, height:`${h}px`, borderRadius:radius };
+}
+function moveHcalLiquid(fromBtn, toBtn) {
+  const grid = $('homeCal').querySelector('.hcal-grid');
+  if (!grid || !toBtn) return;
+  const blob = grid.querySelector('.hcal-liquid'), trail = grid.querySelector('.hcal-liquid-trail');
+  if (!blob || !trail || !fromBtn || REDUCED() || !blob.animate) { syncHcalLiquid(true); return; }
+  const from = hcalAnims.length ? gridRelRect(grid, blob) : gridRelRect(grid, fromBtn);
+  const to = gridRelRect(grid, toBtn);
+  stopHcalAnims();
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const dur = Math.min(540, Math.max(360, 320 + Math.hypot(dx, dy) * 0.65));
+  grid.classList.add('has-liquid');
+  putBox(blob, to); blob.style.borderRadius = '10px'; blob.style.opacity = '1';
+  putBox(trail, to); trail.style.opacity = '0';
+  const wW = Math.abs(dx) >= Math.abs(dy) ? 3.5 : -2, wH = Math.abs(dx) >= Math.abs(dy) ? -2.5 : 3.5;
+  const mainAnim = blob.animate([
+    { ...liquidFrame(from, to, 0, 0, '10px', 0), offset:0 },
+    { ...liquidFrame(from, to, 0.68, 0.14, '18px', 1), offset:0.32 },
+    { ...liquidFrame(from, to, 1.0, 0.60, '16px', 0.55), offset:0.64 },
+    { transform:`translate(${to.x - wW/2}px,${to.y - wH/2}px)`, width:`${to.w + wW}px`, height:`${to.h + wH}px`, borderRadius:'12px', offset:0.84 },
+    { transform:`translate(${to.x}px,${to.y}px)`, width:`${to.w}px`, height:`${to.h}px`, borderRadius:'10px', offset:1 }
+  ], { duration:dur, easing:'cubic-bezier(.22,1,.36,1)' });
+  const trailAnim = trail.animate([
+    { ...liquidFrame(from, to, 0, 0, '12px', 0), opacity:.72, offset:0 },
+    { ...liquidFrame(from, to, 0.45, 0.04, '20px', 1), opacity:.58, offset:0.36 },
+    { ...liquidFrame(from, to, 0.94, 0.42, '18px', 0.55), opacity:.26, offset:0.72 },
+    { transform:`translate(${to.x}px,${to.y}px)`, width:`${to.w}px`, height:`${to.h}px`, borderRadius:'10px', opacity:0, offset:1 }
+  ], { duration:dur + 70, easing:'cubic-bezier(.22,1,.36,1)' });
+  const btnAnim = toBtn.animate([{ transform:'scale(.88)' }, { transform:'scale(1.06)' }, { transform:'scale(1)' }], { duration:320, easing:EASE });
+  hcalAnims = [mainAnim, trailAnim, btnAnim];
+  trailAnim.onfinish = () => { if (hcalAnims[1] === trailAnim) hcalAnims = []; };
+}
+
+function renderHomeEvents() {
+  $('homeSelDate').textContent = fmtDate(state.homeDate);
+  const dayEvs = myReqs().filter(r => r.status === 'Approved').map(r => ({ r, i:info(r) }))
+    .filter(x => x.i.date === state.homeDate).sort((a,c) => a.i.start.localeCompare(c.i.start));
+  $('homeEvents').innerHTML = dayEvs.length ? dayEvs.map(({ i }) => `
+    <div class="hevent-item">
+      <b>${esc(i.subject)}</b>
+      <small>${esc(i.name)} · ${i.start} – ${i.end}</small>
+      <small>${t('mode.'+i.mode)}${i.room ? ' · ' + esc(i.room) : ''}</small>
+    </div>`).join('') : `<p class="hevent-empty">${t('noEventDay')}</p>`;
+}
+
+function renderHomeCal() {
+  const { y, m } = state.homeCal, first = new Date(y, m, 1), lead = (first.getDay()+6)%7;
+  const days = new Date(y, m+1, 0).getDate(), td = today();
+  const approvedDates = new Set(myReqs().filter(r => r.status === 'Approved').map(r => info(r).date).filter(Boolean));
+  const wds = Array.from({ length:7 }, (_, i) => new Date(2024, 0, 1+i).toLocaleDateString(loc(), { weekday:'short' }).slice(0,2));
+  let g = '<span class="hcal-liquid-trail" aria-hidden="true"></span><span class="hcal-liquid" aria-hidden="true"></span>';
+  g += wds.map(w => `<span class="hcal-wd">${w}</span>`).join('') + '<span></span>'.repeat(lead);
+  for (let d = 1; d <= days; d++) {
+    const dt = ymd(new Date(y, m, d));
+    g += `<button type="button" class="hcal-d ${dt===td?'today':''} ${dt===state.homeDate?'sel':''}" data-hday="${dt}">${d}${approvedDates.has(dt)?'<i></i>':''}</button>`;
+  }
+  const ml = first.toLocaleDateString(loc(), { month:'long', year:'numeric' });
+  $('homeCal').innerHTML = `<div class="hcal-head"><button type="button" data-hcal="-1" aria-label="${t('calPrev')}">‹</button><b>${ml}</b><button type="button" data-hcal="1" aria-label="${t('calNext')}">›</button></div><div class="hcal-grid">${g}</div>`;
+  renderHomeEvents();
+  syncHcalLiquid(false);
+}
+
+function renderHome() {
+  const u = me();
+  $('homeName').textContent = u.name;
+  state.updSlides = buildHomeSlides();
+  renderCounDir();
+  if (state.updIdx >= state.updSlides.length) state.updIdx = 0;
+  renderUpdSlide(0);
+  renderHomeProgress();
+  renderHomeCal();
+}
+
+/* ---------- Sidebar ---------- */
+function acc(id, title, on, body) {
+  return `<div class="acc ${state.open[id]?'open':''}"><button type="button" class="acc-h" data-acc="${id}" aria-expanded="${!!state.open[id]}"><span class="chev">›</span>${title}${on?'<span class="ind"></span>':''}</button><div class="acc-b">${body}</div></div>`;
+}
+function calHTML() {
+  const { y, m } = state.cal, first = new Date(y, m, 1), lead = (first.getDay()+6)%7;
+  const days = new Date(y, m+1, 0).getDate(), td = today();
+  const have = new Set(scope().map(s => s.date));
+  const wds = Array.from({ length:7 }, (_, i) => new Date(2024, 0, 1+i).toLocaleDateString(loc(), { weekday:'short' }).slice(0,2));
+  let g = wds.map(w => `<span class="wd">${w}</span>`).join('') + '<span></span>'.repeat(lead);
+  for (let d = 1; d <= days; d++) {
+    const dt = ymd(new Date(y, m, d));
+    g += `<button type="button" class="cd ${dt===td?'today':''} ${dt===state.date?'sel':''}" data-day="${dt}">${d}${have.has(dt)?'<i></i>':''}</button>`;
+  }
+  const ml = first.toLocaleDateString(loc(), { month:'long', year:'numeric' });
+  return `<div class="cal-h"><button type="button" data-cal="-1" aria-label="${t('calPrev')}">‹</button><b>${ml}</b><button type="button" data-cal="1" aria-label="${t('calNext')}">›</button></div><div class="cal-g">${g}</div>${state.date?`<p class="hint-s">${t('calPick',{d:fmtDate(state.date)})}</p>`:''}`;
+}
+function renderSide() {
+  if (state.tab === 'home') return;
+  if (state.tab === 'slots') {
+    const open = scope();
+    const subjects = [...new Set(open.map(s => s.subject))].sort();
+    const couSubj = [...new Set(getSlots().filter(s => s.status==='Open' && s.type==='Counseling').map(s => s.subject))].sort();
+    $('sideBody').innerHTML =
+      acc('mode', t('accMode'), state.mode!=='All', `<div class="sc-row" data-glide="mode" data-glide-type="gold" data-glide-on=".sc.on">${['All','Online','Face-to-Face'].map(m=>`<button type="button" class="sc ${state.mode===m?'on':''}" data-mode="${m}">${t('mode.'+m)}</button>`).join('')}</div>`) +
+      acc('subject', t('accSubject'), state.subjects.length>0, subjects.length?`<div class="sc-row">${subjects.map(s=>`<button type="button" class="sc ${state.subjects.includes(s)?'on':''}" data-subj="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:`<p class="none">${t('noSubj')}</p>`) +
+      acc('coun', t('accCoun'), state.counsel, `<div class="sc-row"><button type="button" class="sc ${state.counsel&&!state.counselSubj?'on':''}" data-counsel="1">${t('counChip')}</button>${couSubj.map(s=>`<button type="button" class="sc ${state.counselSubj===s?'on':''}" data-csubj="${esc(s)}">${esc(s)}</button>`).join('')}</div><p class="hint-s">${t('counHint')}</p>`) +
+      acc('time', t('accTime'), !!(state.tod||state.time), `<div class="sc-row"><button type="button" class="sc ${state.tod==='M'?'on':''}" data-tod="M">${t('todM')}</button><button type="button" class="sc ${state.tod==='A'?'on':''}" data-tod="A">${t('todA')}</button></div><label class="lbl" for="fTime">${t('customTime')}</label><input type="time" id="fTime" value="${state.time}">`) +
+      acc('cal', t('accCal'), !!state.date, calHTML());
+    $('sideAct').innerHTML = `<button type="button" class="btn btn-gold" id="reqBtn">${t('reqSlot')}</button><button type="button" class="btn btn-clear" id="clrBtn">${t('clear')}</button>`;
+  } else {
+    const reqs = myReqs(), cnt = k => k==='All' ? reqs.length : reqs.filter(r => r.status===k).length;
+    $('sideBody').innerHTML =
+      acc('status', t('accStatus'), state.status!=='All', `<div class="sc-row" data-glide="status" data-glide-type="gold" data-glide-on=".sc.on">${['All','Pending','Approved','Rejected','Canceled'].map(s=>`<button type="button" class="sc ${state.status===s?'on':''}" data-status="${s}">${t('st.'+s)}<small>${cnt(s)}</small></button>`).join('')}</div>`) +
+      acc('focus', t('accFocus'), !!state.focus, `<div class="sc-row"><button type="button" class="sc ${state.focus==='approved'?'on':''}" data-focus="approved">${t('focusApproved')}</button><button type="button" class="sc ${state.focus==='rejected'?'on':''}" data-focus="rejected">${t('focusRejected')}</button></div>`);
+    $('sideAct').innerHTML = `<button type="button" class="btn btn-clear" id="clrBtn">${t('clear')}</button>`;
+  }
+}
+
+/* ---------- Motion: shared easing, glide pills, stagger ---------- */
+const EASE = 'cubic-bezier(.22,1,.36,1)';
+const REDUCED = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const glidePos = new Map();
+function syncGlides(instant) {
+  document.querySelectorAll('[data-glide]').forEach(box => {
+    const key = box.dataset.glide, type = box.dataset.glideType || 'navy';
+    const sel = box.dataset.glideOn || '[aria-pressed="true"]';
+    const active = box.querySelector(sel);
+    if (active && active.closest('[data-glide]') !== box) return;
+    let g = box.querySelector(':scope > .glide');
+    if (!active || !box.offsetWidth) { if (g) g.style.opacity = '0'; return; }
+    if (!g) { g = document.createElement('span'); g.className = 'glide' + (type==='gold'?' gold':type==='line'?' line':''); g.setAttribute('aria-hidden','true'); box.prepend(g); }
+    box.classList.add('glide-on');
+    const br = box.getBoundingClientRect(), r = active.getBoundingClientRect();
+    const x = r.left - br.left - box.clientLeft, y = r.top - br.top - box.clientTop, w = r.width, h = r.height;
+    const isLine = type === 'line', lh = 3;
+    const to = isLine ? { x, y:y+h-lh, w, h:lh, rad:'3px 3px 0 0' } : { x, y, w, h, rad:getComputedStyle(active).borderRadius };
+    const put = p => { g.style.transform = `translate(${p.x}px,${p.y}px)`; g.style.width = p.w+'px'; g.style.height = p.h+'px'; g.style.borderRadius = p.rad; g.style.opacity = '1'; };
+    const prev = glidePos.get(key);
+    const same = prev && Math.abs(prev.x-to.x)<.5 && Math.abs(prev.y-to.y)<.5 && Math.abs(prev.w-to.w)<.5 && Math.abs(prev.h-to.h)<.5;
+    if (!prev || instant || same || REDUCED()) { g.style.transition = 'none'; put(to); void g.offsetWidth; g.style.transition = ''; }
+    else if (key === 'rqType' || key === 'rqMode') {
+      g.style.transition = 'none'; put(to);
+      const F = (a, b, q) => liquidFrame(prev, to, a, b, '999px', q);
+      const end = F(1, 1, 0), tail = document.createElement('span');
+      tail.className = 'lq-trail'; box.prepend(tail);
+      g.animate([F(0, 0, 0), { ...F(.68, .14, 1), offset:.32 }, { ...F(1, .6, .55), offset:.64 },
+        { transform:`translate(${to.x - 2}px,${to.y + 1}px)`, width:`${to.w + 4}px`, height:`${to.h - 2}px`, offset:.84 }, end], { duration:500, easing:EASE });
+      tail.animate([{ ...F(0, 0, 0), opacity:.5 }, { ...F(.45, .04, 1), opacity:.35 }, { ...end, opacity:0 }], { duration:570, easing:EASE }).onfinish = () => tail.remove();
+    }
+    else { g.style.transition = 'none'; put(prev); void g.offsetWidth; g.style.transition = ''; put(to); }
+    glidePos.set(key, to);
+  });
+}
+function staggerIn(box, sel) {
+  if (REDUCED() || !box.animate) return;
+  box.querySelectorAll(sel).forEach((el, i) => {
+    if (i > 12) return;
+    el.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'translateY(0)' }],
+      { duration:380, delay:i*38, easing:EASE, fill:'backwards' });
+  });
+}
+const lastN = {};
+function countUp(el, n) {
+  const from = lastN[el.id]; lastN[el.id] = n;
+  if (from === undefined || from === n || REDUCED()) { el.textContent = n; return; }
+  const t0 = performance.now();
+  const tick = now => { const p = Math.min(1, (now-t0)/360); el.textContent = Math.round(from + (n-from)*(1-Math.pow(1-p,3))); if (p < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+/* ---------- Lists ---------- */
+function applyI18n() {
+  document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.querySelectorAll('[data-rqmode]').forEach(b => b.textContent = t('mode.'+b.dataset.rqmode));
+}
+const scope = () => getSlots().filter(s => s.status==='Open' && (state.counsel ? s.type==='Counseling' : s.type!=='Counseling'));
+function filteredSlots() {
+  const q = state.q.trim().toLowerCase(), all = scope().sort(sortSlots);
+  return { all, list: all.filter(s => {
+    if (q && !(s.lecturerName+' '+s.subject).toLowerCase().includes(q)) return false;
+    if (state.mode!=='All' && s.mode!==state.mode) return false;
+    if (state.subjects.length && !state.subjects.includes(s.subject)) return false;
+    if (state.counselSubj && s.subject!==state.counselSubj) return false;
+    if (state.date && s.date!==state.date) return false;
+    if (state.time) { if (s.startTime < state.time) return false; }
+    else if (state.tod==='M' && s.startTime >= '12:00') return false;
+    else if (state.tod==='A' && s.startTime < '12:00') return false;
+    return true;
+  })};
+}
+const filtered = () => state.q || state.mode!=='All' || state.subjects.length || state.tod || state.time || state.date || state.counsel;
+function renderSlots() {
+  const { all, list } = filteredSlots();
+  $('showSlots').textContent = t('showing', { n:list.length, m:all.length });
+  $('slotList').classList.toggle('cards', state.view.slots === 'card');
+  const mini = state.view.slots === 'list';
+  document.querySelectorAll('#view-slots .vsw button').forEach(b => b.title = b.textContent.trim());
+  $('slotList').classList.toggle('compact', mini && list.length > 0);
+  const head = mini && list.length ? `<div class="mini-head" aria-hidden="true"><span>${t('colSubject')}</span><span>${t('colDate')}</span><span>${t('lblTime')}</span><span>${t('lblMode')}</span><span></span></div>` : '';
+  $('slotList').innerHTML = list.length ? head + list.map(s => `
+    <article class="entry"${mini ? ' tabindex="0"' : ''}>
+      ${mini ? `<div class="mini"><b>${esc(s.subject)}${s.type==='Counseling'?`<span class="tag">${t('tagCoun')}</span>`:''}</b><span>${fmtDate(s.date)}</span><span>${s.startTime} – ${s.endTime}</span><span>${modeTxt(s.mode)}</span><button class="btn btn-gold" data-book="${s.id}">${t('bookBtn')}</button></div>` : ''}
+      ${dateBlock(s.date)}
+      <div class="bd">
+        <h3>${esc(s.subject)}${s.type==='Counseling'?`<span class="tag">${t('tagCoun')}</span>`:''}</h3>
+        <p class="sub">${esc(s.lecturerName)}</p>
+        <dl class="facts"><div><dt>${t('lblTime')}</dt><dd>${s.startTime} – ${s.endTime}</dd></div><div><dt>${t('lblMode')}</dt><dd>${modeTxt(s.mode)}</dd></div></dl>
+      </div>
+      <div class="act"><span></span><button class="btn btn-gold" data-book="${s.id}">${t('bookBtn')}</button></div>
+    </article>`).join('')
+    : `<div class="empty"><h3>${t('noSlots')}</h3><p>${t(filtered()?'noSlotsFilter':'noSlotsAll')}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${filtered()?`<button class="btn btn-line" id="eClear">${t('clear')}</button>`:''}<button class="btn btn-gold" id="eReq">${t('reqSlot')}</button></div></div>`;
+  staggerIn($('slotList'), '.entry');
+  if (mini) $('slotList').querySelectorAll('.entry').forEach(bindPeek);
+}
+function peek(el, on) {
+  if (el.classList.contains('peek') === on) return;
+  const from = el.offsetHeight;
+  el.getAnimations().forEach(x => x.cancel());
+  el.classList.toggle('peek', on);
+  if (!REDUCED() && el.animate) el.animate([{ height:from + 'px', overflow:'hidden' }, { height:el.offsetHeight + 'px', overflow:'hidden' }], { duration:260, easing:EASE });
+}
+function bindPeek(el) {
+  let timer;
+  // a short delay stops rows from jumping open while the mouse only passes over them
+  el.onpointerenter = e => { if (e.pointerType === 'mouse') timer = setTimeout(() => peek(el, true), 120); };
+  el.onpointerleave = e => { if (e.pointerType === 'mouse') { clearTimeout(timer); peek(el, false); } };
+  // touch: tap a row to open or close it
+  el.onpointerup = e => { if (e.pointerType !== 'mouse' && !e.target.closest('button')) peek(el, !el.classList.contains('peek')); };
+  // keyboard: Tab onto a row to open it
+  el.onfocusin = e => { if (e.target.matches(':focus-visible')) peek(el, true); };
+  el.onfocusout = e => { if (!el.contains(e.relatedTarget)) peek(el, false); };
+}
+/* ---------- My Requests search ---------- */
+const foldTxt = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function reqMatch(r, q) {
+  const toks = foldTxt(q).split(/\s+/).filter(Boolean);
+  if (!toks.length) return true;
+  const i = info(r), c = r.changeRequest;
+  const hay = foldTxt([i.name, i.subject, r.topic, i.date, i.date && fmtDate(i.date), i.start, i.end, i.mode, t('mode.' + i.mode), r.status, t('st.' + r.status),
+    i.counsel && t('tagCoun'), i.custom && t('tagCustom'), r.rejectionReason, r.cancelReason, c && c.reason, i.room, i.link].filter(Boolean).join(' '));
+  return toks.every(tk => hay.includes(tk));
+}
+function renderReqs(quiet) {
+  const all = myReqs().sort((a,b) => b.createdAt - a.createdAt), td = today();
+  const list0 = all.filter(r => {
+    if (state.focus==='approved') return r.status==='Approved' && (info(r).date||'') >= td;
+    if (state.focus==='rejected') return r.status==='Rejected';
+    return state.status==='All' || r.status===state.status;
+  });
+  const list = list0.filter(r => reqMatch(r, state.qReq));
+  const rems = getReminders();
+  $('showReqs').textContent = t('showingReq', { n:list.length, m:all.length });
+  $('reqList').classList.toggle('cards', state.view.reqs === 'card');
+  $('reqList').innerHTML = list.length ? list.map(r => {
+    const i = info(r);
+    const active = r.status==='Pending' || r.status==='Approved';
+    const isOpen = active && state.exp.has(r.id);
+    const isRem = rems.includes(r.id);
+    let note = '';
+    if (r.status==='Approved') note = i.mode==='Online'
+      ? (i.link ? `<div class="note ok"><b>${t('meetLink')}:</b> <a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.link)}</a> <button class="btn btn-line" data-copy="${esc(i.link)}">${t('copyLink')}</button></div>` : `<div class="note ok"><b>${t('meetLink')}:</b> ${t('roomTbc')}</div>`)
+      : `<div class="note ok"><b>${t('room')}:</b> ${esc(i.room||t('roomTbc'))}</div>`;
+    if (r.status==='Rejected') note = `<div class="note no"><b>${t('reason')}:</b> ${esc(r.rejectionReason||t('noReason'))}</div>`;
+    if (r.status==='Canceled' && r.cancelReason) note = `<div class="note no"><b>${t('cancelReason')}:</b> ${esc(r.cancelReason)}</div>`;
+    const c = active && r.changeRequest;
+    if (c) note += `<div class="note chg"><b>${t('chgBadge')}:</b> ${fmtDate(c.date)}, ${c.startTime} – ${c.endTime}, ${t('mode.'+c.mode)}<br>${esc(c.reason)}</div>`;
+    const tip = k => `aria-label="${t(k)}" title="${t(k)}"`;
+    const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    const act = active
+      ? `<div class="radial" id="act-${r.id}">
+          <button type="button" class="fab" data-exp="${r.id}" aria-expanded="${isOpen}" aria-controls="act-${r.id}" ${tip('expOptions')}><i></i><i></i><i></i></button>
+          <button type="button" class="rad r-top btn-remind ${isRem?'on':''}" data-remind="${r.id}" aria-pressed="${isRem}" ${tip(isRem?'remindedBtn':'remindBtn')}>${bellIco}<span class="spark" aria-hidden="true"></span></button>
+          <button type="button" class="rad r-left" data-edit="${r.id}" ${tip('editBtn')}>${ico('<path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/>')}</button>
+          <button type="button" class="rad r-bot" data-cancel="${r.id}" ${tip('cancelBtn')}>${ico('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>')}</button>
+        </div>` : r.status === 'Rejected'
+      ? `<div class="radial solo"><button type="button" class="fab fab-del" data-arm="${r.id}" ${tip('expOptions')}><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/><path class="can" pathLength="1" d="M6 7l1.2 13h9.6L18 7M9 5V3h6v2"/></svg></button></div>` : '';
+    return `<article class="entry s-${r.status}${isOpen?' open':''}" data-k="${r.id}">
+      ${dateBlock(i.date)}
+      <div class="bd">
+        <h3>${esc(i.subject)}${i.counsel?`<span class="tag">${t('tagCoun')}</span>`:''}${i.custom?`<span class="tag">${t('tagCustom')}</span>`:''}</h3>
+        <p class="sub">${esc(i.name)}</p>
+        <dl class="facts"><div><dt>${t('lblTime')}</dt><dd>${i.start} – ${i.end}</dd></div><div><dt>${t('lblMode')}</dt><dd>${modeTxt(i.mode)}</dd></div></dl>
+        <p class="topic"><span>${t('topic')}:</span>${esc(r.topic)}</p>
+        ${note}
+        <p class="when">${t('requested',{t:fmtStamp(r.createdAt)})}</p>
+      </div>
+      <div class="act"><span class="stamp">${t('st.'+r.status)}</span>${act}</div>
+    </article>`;
+  }).join('')
+    : state.qReq.trim()
+    ? `<div class="empty"><h3>${t('noReqsQ',{q:esc(state.qReq.trim())})}</h3><p>${t('noReqsQHint')}</p></div>`
+    : `<div class="empty"><h3>${t(all.length?'noReqsSt':'noReqs',{s:t('st.'+state.status).toLowerCase()})}</h3><p>${t(all.length?'noReqsStHint':'noReqsHint')}</p></div>`;
+  if (!quiet) staggerIn($('reqList'), '.entry');
+}
+
+function render(slideView) {
+  const isHome = state.tab === 'home';
+  document.body.classList.toggle('home-bg', isHome);
+  const u = me();
+  $('uname').textContent = u.name; $('uid').textContent = `${u.id} · ${t('student')}`; $('avatar').textContent = initials(u.name);
+  const openN = getSlots().filter(s => s.status==='Open').length, reqs = myReqs();
+  countUp($('cSlots'), openN); countUp($('cReqs'), reqs.length);
+  countUp($('vOpen'), openN);
+  countUp($('vPending'), reqs.filter(r => r.status==='Pending').length);
+  countUp($('vApproved'), reqs.filter(r => r.status==='Approved').length);
+  $('tab-home').setAttribute('aria-selected', isHome);
+  $('tab-slots').setAttribute('aria-selected', state.tab==='slots');
+  $('tab-reqs').setAttribute('aria-selected', state.tab==='reqs');
+  $('view-home').hidden = !isHome;
+  $('heroBar').hidden = isHome;
+  $('mainWrap').hidden = isHome;
+  $('view-slots').hidden = state.tab !== 'slots';
+  $('view-reqs').hidden = state.tab !== 'reqs';
+
+  renderInfoMenu();
+
+  if (isHome) {
+    renderHome();
+  } else {
+    clearUpdTimer();
+    $('heroH').textContent = t(state.tab==='slots'?'heroSlotsH':'heroReqsH');
+    $('heroD').textContent = t(state.tab==='slots'?'heroSlotsD':'heroReqsD');
+    renderSide();
+    document.querySelectorAll('.vsw button').forEach(b => {
+      const k = b.closest('#view-slots') ? 'slots' : 'reqs';
+      b.setAttribute('aria-pressed', b.dataset.view === state.view[k]);
+    });
+    if (state.tab === 'slots') renderSlots(); else renderReqs();
+    if (slideView && !REDUCED()) {
+      const cur = $('view-'+state.tab), dir = slideView.dir || 1;
+      cur.animate && cur.animate([{ opacity:0, transform:`translateX(${dir*24}px)` }, { opacity:1, transform:'translateX(0)' }], { duration:320, easing:EASE });
+    }
+  }
+  syncGlides();
+}
+
+function setTab(tab) {
+  if (state.tab === tab) return;
+  const dir = TAB_ORDER.indexOf(tab) > TAB_ORDER.indexOf(state.tab) ? 1 : -1;
+  state.tab = tab;
+  toggleInfoMenu(false);
+  render({ dir });
+  window.scrollTo({ top:0, behavior: REDUCED() ? 'auto' : 'smooth' });
+}
+
+/* ---------- Modals ---------- */
+const openOv = id => $(id).classList.add('open');
+const closeOv = id => $(id).classList.remove('open');
+
+let okCloseTimer = null;
+function stopOkTimer() {
+  if (okCloseTimer) { clearTimeout(okCloseTimer); okCloseTimer = null; }
+  const btn = $('bookedOkClose');
+  if (btn) btn.classList.remove('counting');
+}
+function showBookedOk(s, topic) {
+  $('bookedOkInfo').innerHTML = `
+    <div><span>${t('lblLecturer')}</span><b>${esc(s.lecturerName)}</b></div>
+    <div><span>${t('lblSubject')}</span><b>${esc(s.subject)}</b></div>
+    <div><span>${t('lblDate')}</span><b>${fmtDate(s.date)}</b></div>
+    <div><span>${t('lblTime')}</span><b>${s.startTime} – ${s.endTime}</b></div>
+    <div><span>${t('topic')}</span><b>${esc(topic)}</b></div>`;
+  const wrap = $('bookedOkOv').querySelector('.draw-ok');
+  wrap.classList.remove('play'); void wrap.offsetWidth; wrap.classList.add('play');
+  const btn = $('bookedOkClose');
+  btn.classList.remove('counting'); void btn.offsetWidth; btn.classList.add('counting');
+  stopOkTimer();
+  btn.classList.add('counting');
+  openOv('bookedOkOv');
+  btn.focus();
+  okCloseTimer = setTimeout(() => { stopOkTimer(); closeOv('bookedOkOv'); }, 3000);
+}
+
+function showReqOk(req) {
+  $('reqOkInfo').innerHTML = `
+    ${req.lecturerName ? `<div><span>${t('typeCounselor')}</span><b>${esc(req.lecturerName)}</b></div>` : ''}
+    <div><span>${t('lblSubject')}</span><b>${esc(req.subject)}</b></div>
+    <div><span>${t('lblDate')}</span><b>${fmtDate(req.date)}</b></div>
+    <div><span>${t('lblTime')}</span><b>${req.startTime} – ${req.endTime}</b></div>
+    <div><span>${t('lblMode')}</span><b>${t('mode.'+req.mode)}</b></div>`;
+  stopReqOk();
+  openOv('reqOkOv');
+  const btn = $('reqOkClose'), wrap = $('reqOkOv').querySelector('.send-wrap');
+  void btn.offsetWidth; btn.classList.add('counting'); btn.focus();
+  rqTimer = setTimeout(() => closeOv('reqOkOv'), 3000);
+  const done = () => wrap.classList.add('done', 'draw-ok', 'play');
+  if (REDUCED() || !wrap.animate) return done();
+  rqFly = setTimeout(() => flyLoop(wrap, done), 250);
+}
+let rqTimer = null, rqFly = null, rqAnims = [];
+function flyLoop(wrap, done) {
+  const modal = wrap.closest('.modal'); modal.classList.add('flying');
+  const w = wrap.getBoundingClientRect(), cy = w.top + w.height / 2;
+  const R = Math.max(40, (cy - Math.max(40, modal.getBoundingClientRect().top - 44)) / 2), rx = R * 1.3;
+  const frames = Array.from({ length:61 }, (_, n) => {
+    const u = n / 60, p = (1 - Math.cos(Math.PI * u)) / 2, a = p * 2 * Math.PI, lift = Math.sin(Math.PI * p);
+    const k = Math.max(0, Math.min(1, p / .12, (1 - p) / .12));
+    const head = k * (-360 * p) + (1 - k) * (p < .5 ? -35 : -395);
+    const q = Math.max(0, Math.min(1, (p - .28) / .44)), roll = 360 * q * q * (3 - 2 * q);
+    return { x:rx * Math.sin(a), y:-R * (1 - Math.cos(a)), lift, head, roll };
+  });
+  const opt = { duration:1700, fill:'forwards' };
+  const plane = wrap.querySelector('.plane3d').animate(frames.map(f => ({
+    transform:`translate(${f.x}px,${f.y}px) scale(${1 + .45 * f.lift}) perspective(500px) rotateX(${38 + 14 * f.lift}deg) rotateZ(${f.head}deg) rotateX(${f.roll}deg)`
+  })), opt);
+  rqAnims = [plane, wrap.querySelector('.plane-sh').animate(frames.map(f => ({
+    transform:`translate(${f.x}px,${f.y + 30 * f.lift}px) scale(${1 + .5 * f.lift})`
+  })), opt)];
+  plane.onfinish = () => { done(); modal.classList.remove('flying'); };
+}
+function stopReqOk() {
+  clearTimeout(rqTimer); clearTimeout(rqFly);
+  rqAnims.forEach(a => a.cancel()); rqAnims = [];
+  $('reqOkClose').classList.remove('counting');
+  const wrap = $('reqOkOv').querySelector('.send-wrap');
+  wrap.classList.remove('done', 'draw-ok', 'play'); wrap.closest('.modal').classList.remove('flying');
+}
+
+function openBook(id) {
+  const s = slotById(id); if (!s || s.status !== 'Open') { toast(t('tGone'), true); return render(); }
+  state.bookId = id; state.conflict = null;
+  $('summary').innerHTML = `<div class="t">${lockIco}${t('lockTitle')}</div><div><small>${t('lblLecturer')}</small><b>${esc(s.lecturerName)}</b></div><div><small>${t('lblSubject')}</small><b>${esc(s.subject)}</b></div><div><small>${t('lblDate')}</small><b>${fmtDate(s.date)}</b></div><div><small>${t('lblTime')}</small><b>${s.startTime} – ${s.endTime}</b></div><div><small>${t('lblMode')}</small><b>${modeTxt(s.mode)}</b></div>`;
+  $('sugg').innerHTML = t('sugg').map(x => `<button type="button" class="chip" data-sugg="${esc(x)}">${esc(x)}</button>`).join('');
+  $('topic').value = ''; $('topic').classList.remove('bad'); $('topicErr').classList.remove('show');
+  $('sim').checked = false; $('conflict').classList.remove('show');
+  $('bookSubmit').disabled = false; $('bookCancel').textContent = t('cancel');
+  openOv('bookOv'); $('topic').focus();
+}
+let popId = null;
+function showConflict(msg, gone) {
+  popId = gone ? state.bookId : null;
+  $('failMsg').textContent = msg;
+  closeOv('bookOv');
+  const x = $('failOv').querySelector('.x-wrap');
+  x.classList.remove('play'); x.getBoundingClientRect(); x.classList.add('play');
+  openOv('failOv'); $('failBack').focus();
+}
+function popSlot() {
+  const id = popId; popId = null; if (!id) return;
+  const box = $('slotList'), card = b => b.closest('.entry');
+  const hit = box.querySelector(`[data-book="${CSS.escape(id)}"]`), el = hit && card(hit);
+  if (!el || REDUCED() || !el.animate) return render();
+  const skin = document.createElement('i'); skin.className = 'bubble-skin';
+  el.style.position = 'relative'; el.style.pointerEvents = 'none'; el.appendChild(skin);
+  skin.animate([{ opacity:0 }, { opacity:1, offset:.3 }, { opacity:1 }], { duration:1000, fill:'forwards' });
+  el.animate([
+    { transform:'none', opacity:1, borderRadius:'24px' },
+    { transform:'scale(1.045)', opacity:1, borderRadius:'44px', offset:.35 },
+    { transform:'translateY(-22px) scale(.95)', opacity:.9, borderRadius:'60px', offset:.68 },
+    { transform:'translateY(-36px) scale(1.02)', opacity:.55, borderRadius:'80px', offset:.86 },
+    { transform:'translateY(-44px) scale(.4)', opacity:0, borderRadius:'50%' }
+  ], { duration:1000, easing:'ease-in-out', fill:'forwards' }).finished.then(() => {
+    const pos = new Map([...box.querySelectorAll('[data-book]')].map(b => [b.dataset.book, card(b).getBoundingClientRect()]));
+    render();
+    box.querySelectorAll('[data-book]').forEach(b => {
+      const e = card(b), a = pos.get(b.dataset.book); if (!a) return;
+      e.getAnimations().forEach(x => x.cancel());
+      const n = e.getBoundingClientRect();
+      e.animate([{ transform:`translate(${a.left - n.left}px,${a.top - n.top}px)` }, { transform:'none' }], { duration:360, easing:EASE });
+    });
+  });
+}
+async function submitBook() {
+  const s = slotById(state.bookId); if (!s) return;
+  const topic = $('topic').value.trim();
+  if (!topic) { $('topic').classList.add('bad'); $('topicErr').classList.add('show'); return $('topic').focus(); }
+  const u = me();
+  if (window.DB && DB.isHttp()) {
+    const res = await DB.post('api/requests.php', {
+      action: 'book', slotId: s.id, studentId: u.id, studentName: u.name,
+      topic, simulateConflict: $('sim').checked
+    });
+    if (!res.ok) {
+      const d = res.data || {};
+      if (d.code === 'SIMULATED') return showConflict(t('cSim'), true);
+      if (d.code === 'CLASH' && d.clash) return showConflict(t('cClash', { n:d.clash.name, s:d.clash.start, e:d.clash.end }), false);
+      return showConflict(t('cGone'), true);
+    }
+    closeOv('bookOv'); render();
+    showBookedOk(s, topic);
+    return;
+  }
+  const slots = getSlots(), idx = slots.findIndex(x => x.id === state.bookId);
+  if ($('sim').checked) { slots[idx].status = 'Booked'; write(K.slots, slots); return showConflict(t('cSim'), true); }
+  if (idx < 0 || slots[idx].status !== 'Open') return showConflict(t('cGone'), true);
+  const cl = clashFor(s.date, s.startTime, s.endTime);
+  if (cl) return showConflict(t('cClash', { n:cl.name, s:cl.start, e:cl.end }), false);
+  slots[idx].status = 'Booked'; write(K.slots, slots);
+  const reqs = getReqs();
+  reqs.push({ id:'r'+Date.now(), slotId:s.id, studentId:u.id, studentName:u.name, topic, status:'Pending', rejectionReason:'', createdAt:Date.now() });
+  write(K.reqs, reqs);
+  addUpdate('Booked', 'uBooked', { n:s.lecturerName, s:s.subject, d:fmtDate(s.date) });
+  closeOv('bookOv'); render();
+  showBookedOk(s, topic);
+}
+
+function openReq() {
+  state.rq = { type:state.counsel?'Counselor':'Lecturer', mode:'Online', coun:null };
+  $('rqCoun').value = ''; $('rqCoun').classList.remove('bad');
+  $('rqDate').min = today(); $('rqDate').value = iso(1); $('rqTime').value = '10:00';
+  $('rqSubject').value = ''; $('rqReason').value = '';
+  $('rqSugg').innerHTML = t('rqChips').map(x => `<button type="button" class="chip" data-rqsugg="${esc(x)}">${esc(x)}</button>`).join(''); $('rqErr').classList.remove('show');
+  syncRq(); openOv('reqOv'); syncGlides(true);
+}
+function syncRq() {
+  document.querySelectorAll('[data-rqtype]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rqtype === state.rq.type));
+  document.querySelectorAll('[data-rqmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rqmode === state.rq.mode));
+  const list = state.rq.type==='Counselor' ? t('subjCou') : [...new Set(getSlots().filter(s => s.type!=='Counseling').map(s => s.subject))].sort();
+  $('subjList').innerHTML = list.map(s => `<option value="${esc(s)}">`).join('');
+  const isCoun = state.rq.type === 'Counselor';
+  $('rqCounWrap').hidden = !isCoun;
+  if (isCoun) renderCounList(); else { state.rq.coun = null; $('rqCoun').value = ''; }
+  syncGlides();
+}
+
+/* ---------- Pick counselor: choose from the list, or type and the list narrows down ---------- */
+const normName = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/\b(dr|prof|mr|ms|mrs|miss|puan|encik|cik|dato|datuk)\b\.?/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function counselorUsers() {
+  // same rule as: SELECT * FROM users WHERE role = 'counselor'
+  return (counData || read(K.users, [])).filter(u => String(u.role || '').trim().toLowerCase() === 'counselor')
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+function counselorList() {
+  return counselorUsers().map(u => ({ name:u.name, id:u.id, subjects:new Set([u.subject].filter(Boolean)) }));
+}
+function counselorMatches(q) {
+  const toks = normName(q).split(' ').filter(Boolean), list = counselorList();
+  if (!toks.length) return list;
+  return list.filter(o => { const n = normName(o.name); return toks.every(tk => n.includes(tk)); });
+}
+function renderCounList() {
+  const q = $('rqCoun').value, list = counselorMatches(q), sel = state.rq.coun;
+  $('rqCounHint').textContent = sel ? t('rqCounPicked', { n:sel }) : t('rqCounHint');
+  $('rqCounList').innerHTML = list.length
+    ? list.map(o => `<button type="button" role="option" class="coun-opt${sel === o.name ? ' on' : ''}" data-rqcoun="${esc(o.name)}" aria-selected="${sel === o.name}">
+        <span class="coun-av">${esc(initials(o.name))}</span>
+        <span class="coun-n"><b>${esc(o.name)}</b><small>${esc([...o.subjects].join(' · ') || t('rqCounNoSubj'))}</small></span>
+        <span class="coun-ck" aria-hidden="true">✓</span></button>`).join('')
+    : `<p class="coun-none">${q.trim() ? t('rqCounNone', { q:esc(q.trim()) }) : t('cdEmpty')}</p>`;
+}
+function pickCoun(name) {
+  state.rq.coun = name; $('rqCoun').value = name; $('rqCoun').classList.remove('bad');
+  renderCounList();
+  if ($('rqErr').textContent === t('rqCounErr')) $('rqErr').classList.remove('show');
+}
+function onCounInput() {
+  const v = $('rqCoun').value, n = normName(v);
+  const exact = n ? counselorList().filter(o => normName(o.name) === n) : [];
+  state.rq.coun = exact.length === 1 ? exact[0].name : null;       // typing a full name selects it automatically
+  $('rqCoun').classList.remove('bad'); renderCounList();
+}
+
+async function sendReq() {
+  const date = $('rqDate').value, time = $('rqTime').value, subject = $('rqSubject').value.trim(), reason = $('rqReason').value.trim();
+  const past = !date || !time || new Date(`${date}T${time}`) < new Date();
+  if (past || !subject || !reason) { $('rqErr').textContent = t('rqErr'); $('rqErr').classList.add('show'); return; }
+  if (state.rq.type === 'Counselor' && !state.rq.coun) { $('rqErr').textContent = t('rqCounErr'); $('rqErr').classList.add('show'); $('rqCoun').classList.add('bad'); $('rqCoun').focus(); return; }
+  const end = fromMin(toMin(time)+60), cl = clashFor(date, time, end);
+  if (cl) { $('rqErr').textContent = t('cClash',{n:cl.name,s:cl.start,e:cl.end}); $('rqErr').classList.add('show'); return; }
+  const u = me(), req = { id:'r'+Date.now(), slotId:null, studentId:u.id, studentName:u.name, targetType:state.rq.type, ...(state.rq.type === 'Counselor' ? { lecturerName:state.rq.coun, lecturerId:(counselorList().find(o => o.name === state.rq.coun) || {}).id || null } : {}), date, startTime:time, endTime:end, mode:state.rq.mode, subject, topic:reason, status:'Pending', rejectionReason:'', createdAt:Date.now() };
+  if (window.DB && DB.isHttp()) {
+    const res = await DB.post('api/requests.php', { action: 'custom', ...req });
+    if (!res.ok) { $('rqErr').textContent = (res.data && res.data.error) || t('rqErr'); $('rqErr').classList.add('show'); return; }
+  } else {
+    const reqs = getReqs(); reqs.push(req); write(K.reqs, reqs);
+    addUpdate('Booked', 'uCustom', { s:subject, d:fmtDate(date) });
+  }
+  closeOv('reqOv'); render();
+  showReqOk(req);
+}
+
+let editId = null, editMode = 'Online';
+const isActive = r => r.status === 'Pending' || r.status === 'Approved';
+function syncEd() {
+  document.querySelectorAll('[data-edmode]').forEach(b => { b.textContent = t('mode.' + b.dataset.edmode); b.setAttribute('aria-pressed', b.dataset.edmode === editMode); });
+  const v = $('edTime').value;
+  $('edEnd').textContent = v ? t('edEnds', { e:fromMin(toMin(v) + 60) }) : '';
+  syncGlides();
+}
+function openEdit(id) {
+  const r = myReqs().find(x => x.id === id); if (!r || !isActive(r)) return;
+  const i = info(r), c = r.changeRequest || { date:i.date, startTime:i.start, mode:i.mode };
+  editId = id; editMode = c.mode;
+  $('edLock').innerHTML = `<div class="t">${lockIco} ${t('edLocked')}</div><div><small>${t('edLecturer')}</small><b>${esc(i.name)}</b></div><div><small>${t('edSubject')}</small><b>${esc(i.subject)}</b></div>`;
+  $('edDate').min = today(); $('edDate').value = c.date || ''; $('edTime').value = c.startTime || ''; $('edReason').value = '';
+  $('edErr').classList.remove('show');
+  openOv('editOv'); syncEd(); syncGlides(true);
+}
+async function sendEdit() {
+  const reqs = getReqs(), r = reqs.find(x => x.id === editId); if (!r || !isActive(r)) return closeOv('editOv');
+  const date = $('edDate').value, time = $('edTime').value, reason = $('edReason').value.trim();
+  const fail = m => { $('edErr').textContent = m; $('edErr').classList.add('show'); };
+  if (!reason) return fail(t('edNoReason'));
+  if (!date || !time || new Date(`${date}T${time}`) < new Date()) return fail(t('edPast'));
+  if (toMin(time) > 1380) return fail(t('edLate'));
+  const end = fromMin(toMin(time) + 60);
+  const cl = myReqs().filter(o => o.id !== r.id && isActive(o))
+    .flatMap(o => { const i = info(o), c = o.changeRequest; return c ? [i, { ...i, date:c.date, start:c.startTime, end:c.endTime }] : [i]; })
+    .find(o => o.date === date && toMin(o.start) < toMin(end) && toMin(time) < toMin(o.end));
+  if (cl) return fail(t('cClash', { n:cl.name, s:cl.start, e:cl.end }));
+  if (window.DB && DB.isHttp()) {
+    const res = await DB.post('api/requests.php', { action: 'change_request', requestId: r.id, date, startTime: time, endTime: end, mode: editMode, reason, userId: me().id });
+    if (!res.ok) return fail((res.data && res.data.error) || t('edNoReason'));
+  } else {
+    r.changeRequest = { date, startTime:time, endTime:end, mode:editMode, reason, requestedAt:Date.now() };
+    write(K.reqs, reqs);
+    const i = info(r);
+    addUpdate('Booked', 'uChange', { n:i.name, s:i.subject, d:fmtDate(date), h:`${time} – ${end}` });
+  }
+  closeOv('editOv'); render(); toast(t('tChange'));
+}
+$('edSend').onclick = sendEdit;
+$('edTime').oninput = syncEd;
+
+let holdTimer = null, holdActive = false;
+function cancelHold() {
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  holdActive = false;
+  const b = $('confYes');
+  if (b && state.conf && state.conf.hold) {
+    b.classList.remove('holding', 'done');
+    b.textContent = state.conf.yes;
+  }
+}
+function ask(o) {
+  state.conf = o;
+  cancelHold();
+  $('confTitle').textContent = o.title;
+  $('confText').innerHTML = o.text;
+  $('confNo').textContent = o.no;
+  const yes = $('confYes');
+  yes.textContent = o.yes;
+  yes.classList.toggle('btn-hold', !!o.hold);
+  yes.classList.remove('holding', 'done');
+  $('confHoldHint').hidden = !o.hold;
+  $('confHoldHint').textContent = o.hold ? t('cfHoldHint') : '';
+  const rw = $('confReasonWrap');
+  rw.hidden = !o.requireReason;
+  if (o.requireReason) {
+    $('confReasonLbl').textContent = t('cfReasonLbl');
+    $('confReason').placeholder = t('cfReasonPh');
+    $('confReason').value = '';
+    $('confReason').classList.remove('bad');
+    $('confReasonErr').textContent = t('cfReasonErr');
+    $('confReasonErr').classList.remove('show');
+  }
+  openOv('confOv');
+}
+function validateReason() {
+  if (state.conf && state.conf.requireReason) {
+    const val = $('confReason').value.trim();
+    if (!val) {
+      $('confReason').classList.add('bad');
+      $('confReasonErr').classList.add('show');
+      $('confReason').focus();
+      return false;
+    }
+    $('confReason').classList.remove('bad');
+    $('confReasonErr').classList.remove('show');
+  }
+  return true;
+}
+function startHold(e) {
+  if (!state.conf || !state.conf.hold || holdActive) return;
+  if (e.type === 'pointerdown' && e.button !== 0) return;
+  if (!validateReason()) return;
+  holdActive = true;
+  const b = $('confYes');
+  b.classList.remove('holding'); void b.offsetWidth; b.classList.add('holding');
+  b.textContent = t('cfHolding');
+  holdTimer = setTimeout(() => {
+    holdTimer = null;
+    holdActive = false;
+    b.classList.add('done');
+    const fn = state.conf && state.conf.fn;
+    const reason = (state.conf && state.conf.requireReason) ? $('confReason').value.trim() : '';
+    closeOv('confOv');
+    if (fn) fn(reason);
+  }, 1200);
+}
+async function doCancel(id, cancelReason = '') {
+  const reqs = getReqs(), r = reqs.find(x => x.id === id); if (!r) return;
+  const inf = info(r);
+  if (window.DB && DB.isHttp()) {
+    const res = await DB.post('api/requests.php', { action: 'cancel', id, reason: cancelReason, userId: me().id });
+    if (!res.ok) return toast((res.data && res.data.error) || 'Failed to cancel.', true);
+  } else {
+    r.status = 'Canceled';
+    if (cancelReason) r.cancelReason = cancelReason;
+    write(K.reqs, reqs);
+    if (r.slotId) { const slots = getSlots(), s = slots.find(x => x.id === r.slotId); if (s) { s.status = 'Open'; write(K.slots, slots); } }
+    write(K.reminders, getReminders().filter(x => x !== id));
+    addUpdate('Canceled', 'uCanceled', { n:inf.name, s:inf.subject, d:fmtDate(inf.date) });
+  }
+  toast(t('tCanceled')); render();
+}
+
+/* ---------- Broken-glass cancel ---------- */
+const shattering = new Set();
+
+/* Impact point + radial cracks + a ring, turned into angular shard polygons (pixel coordinates). */
+function buildFracture(w, h) {
+  const TAU = Math.PI * 2, norm = a => ((a % TAU) + TAU) % TAU;
+  const P = { x:w * (.36 + Math.random() * .28), y:h * (.32 + Math.random() * .36) };
+  const K = w < 520 ? 11 : 14, per = 2 * (w + h), start = Math.random() * per;
+  const angs = Array.from({ length:K }, (_, i) => {
+    let d = (start + (i + (Math.random() - .5) * .5) * per / K + per) % per, x, y;
+    if (d < w) { x = d; y = 0; } else if ((d -= w) < h) { x = w; y = d; } else if ((d -= h) < w) { x = w - d; y = h; } else { x = 0; y = h - (d - w); }
+    return Math.atan2(y - P.y, x - P.x);
+  });
+  const hit = a => {
+    const dx = Math.cos(a), dy = Math.sin(a);
+    const tx = dx > 0 ? (w - P.x) / dx : dx < 0 ? -P.x / dx : Infinity;
+    const ty = dy > 0 ? (h - P.y) / dy : dy < 0 ? -P.y / dy : Infinity;
+    const tt = Math.min(tx, ty);
+    return { x:P.x + dx * tt, y:P.y + dy * tt };
+  };
+  const B = angs.map(hit);
+  const ring = f => B.map(b => { const r = f * (.8 + Math.random() * .4); return { x:P.x + (b.x - P.x) * r, y:P.y + (b.y - P.y) * r }; });
+  const I = ring(.24), O = ring(.6);
+  const corners = [{ x:0, y:0 }, { x:w, y:0 }, { x:w, y:h }, { x:0, y:h }].map(c => ({ ...c, a:norm(Math.atan2(c.y - P.y, c.x - P.x)) }));
+  const between = (a0, a1) => {
+    const s0 = norm(a0), e0 = norm(a1);
+    return corners.filter(c => s0 <= e0 ? (c.a > s0 && c.a < e0) : (c.a > s0 || c.a < e0)).sort((m, n) => norm(m.a - s0) - norm(n.a - s0));
+  };
+  const shards = [];
+  for (let i = 0; i < K; i++) {
+    const j = (i + 1) % K;
+    shards.push([P, I[i], I[j]]);
+    if (Math.random() < .5) shards.push([I[i], O[i], O[j]], [I[i], O[j], I[j]]);
+    else shards.push([I[i], O[i], I[j]], [I[j], O[i], O[j]]);
+    shards.push([O[i], B[i], ...between(angs[i], angs[j]), B[j], O[j]]);
+  }
+  return { P, B, I, O, shards };
+}
+
+function shatterEntry(el, box, gone) {
+  const r = el.getBoundingClientRect(), w = r.width, h = r.height, cs = getComputedStyle(el);
+  const F = buildFracture(w, h);
+  const layer = document.createElement('div');
+  layer.className = 'shatter-layer'; layer.setAttribute('aria-hidden', 'true');
+  Object.assign(layer.style, { left:r.left + 'px', top:r.top + 'px', width:w + 'px', height:h + 'px' });
+
+  const mkClone = (ox, oy) => {                 // same wrapper classes, so list / card styling carries over
+    const wrap = document.createElement('div');
+    wrap.className = box.className; wrap.style.cssText = `display:block;position:absolute;left:${-ox}px;top:${-oy}px;width:${w}px;height:${h}px;`;
+    const c = el.cloneNode(true);
+    c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    c.querySelectorAll('button,a,input,textarea').forEach(n => n.setAttribute('tabindex', '-1'));
+    c.style.cssText = `width:${w}px;height:${h}px;margin:0;`;
+    wrap.appendChild(c); return wrap;
+  };
+  const pct = (pts, ox, oy, bw, bh) => 'polygon(' + pts.map(p => `${((p.x - ox) / bw * 100).toFixed(2)}% ${((p.y - oy) / bh * 100).toFixed(2)}%`).join(',') + ')';
+  const maxD = Math.hypot(Math.max(F.P.x, w - F.P.x), Math.max(F.P.y, h - F.P.y));
+
+  const shards = F.shards.map(pts => {
+    const c = pts.reduce((a, p) => ({ x:a.x + p.x / pts.length, y:a.y + p.y / pts.length }), { x:0, y:0 });
+    // each shard is only as big as its own bounding box (far cheaper to paint than 18 full-size layers)
+    const xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+    const bx = Math.floor(Math.min(...xs)), by = Math.floor(Math.min(...ys));
+    const bw = Math.max(1, Math.ceil(Math.max(...xs)) - bx), bh = Math.max(1, Math.ceil(Math.max(...ys)) - by);
+    const outer = document.createElement('div'); outer.className = 'shard';
+    outer.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;transform-origin:${c.x - bx}px ${c.y - by}px;`;
+    const inner = document.createElement('div'); inner.className = 'shard-in';
+    inner.style.clipPath = inner.style.webkitClipPath = pct(pts, bx, by, bw, bh);
+    inner.appendChild(mkClone(bx, by));
+    const f = document.createElement('i'); f.className = 'facet';
+    f.style.background = `linear-gradient(${Math.round(Math.random() * 360)}deg,rgba(255,255,255,${(.12 + Math.random() * .34).toFixed(2)}),rgba(255,255,255,0) 58%)`;
+    inner.appendChild(f); outer.appendChild(inner); layer.appendChild(outer);
+    return { outer, c, by };
+  });
+
+  // fracture lines: jagged rays from the impact point + one ring
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'shatter-cracks'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('width', w); svg.setAttribute('height', h);
+  const g = document.createElementNS(ns, 'g'); g.style.transformOrigin = `${F.P.x}px ${F.P.y}px`;
+  const f1 = n => n.toFixed(1);
+  let d = '';
+  F.B.forEach(b => {
+    const dx = b.x - F.P.x, dy = b.y - F.P.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const pt = t => { const o = (Math.random() - .5) * 9; return `${f1(F.P.x + dx * t + nx * o)} ${f1(F.P.y + dy * t + ny * o)}`; };
+    d += `M${f1(F.P.x)} ${f1(F.P.y)}L${pt(.34)}L${pt(.68)}L${f1(b.x)} ${f1(b.y)}`;
+  });
+  [F.I, F.O].forEach(R => d += 'M' + R.map(p => `${f1(p.x)} ${f1(p.y)}`).join('L') + 'Z');
+  ['crk-dark', 'crk-lite'].forEach(cls => { const pth = document.createElementNS(ns, 'path'); pth.setAttribute('d', d); pth.setAttribute('class', cls); g.appendChild(pth); });
+  svg.appendChild(g); layer.appendChild(svg);
+
+  const flash = document.createElement('div'); flash.className = 'shatter-flash';
+  flash.style.background = `radial-gradient(circle at ${F.P.x}px ${F.P.y}px,rgba(255,255,255,.95),rgba(255,255,255,.45) 18%,rgba(255,255,255,0) 52%)`;
+  layer.appendChild(flash);
+
+  document.body.appendChild(layer);
+  el.classList.add('shattered');                // the shards are an exact copy, so the swap is invisible
+  const anims = [];
+
+  // phase 1 (0-110ms): jolt, flash, cracks race out from the impact point
+  anims.push(layer.animate([{ transform:'translate(0,0)' }, { transform:'translate(-2px,1px)' }, { transform:'translate(2px,-1px)' }, { transform:'translate(0,0)' }], { duration:120 }));
+  anims.push(flash.animate([{ opacity:0 }, { opacity:1, offset:.25 }, { opacity:0 }], { duration:200, easing:'ease-out', fill:'forwards' }));
+  anims.push(g.animate([{ transform:'scale(.12)', opacity:0 }, { transform:'scale(1)', opacity:1 }], { duration:110, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards' }));
+  anims.push(svg.animate([{ opacity:1 }, { opacity:0 }], { delay:110, duration:260, easing:'ease-in', fill:'forwards' }));
+
+  // phase 2: small outward burst, then gravity carries each piece to the bottom of the viewport
+  shards.forEach(({ outer, c, by }) => {
+    const dist = Math.hypot(c.x - F.P.x, c.y - F.P.y) || 1;
+    const T = 1.1 + Math.random() * .3, burst = 50 + Math.random() * 110;
+    const vx = (c.x - F.P.x) / dist * burst, vy = (c.y - F.P.y) / dist * burst - 50 - Math.random() * 90;
+    const drop = Math.max(360, innerHeight - r.top - by + 60), grav = 2 * (drop - vy * T) / (T * T), spin = (Math.random() - .5) * 320;
+    const frames = Array.from({ length:25 }, (_, n) => {
+      const p = n / 24, s = p * T, y = vy * s + grav * s * s / 2;
+      return { transform:`translate(${vx * s * (1 - .25 * p)}px,${y}px) rotate(${spin * s}deg)`, opacity:Math.min(1, Math.max(0, (1 - y / drop) / .2)) };
+    });
+    anims.push(outer.animate(frames, { duration:T * 1000, delay:90 + Math.random() * 30 + dist * .08, easing:'linear', fill:'both' }));
+  });
+
+  // the original row closes up while the pieces fall (only when it will leave the filtered list)
+  if (gone || !(state.status === 'All' && !state.focus)) {
+    el.style.overflow = 'hidden';
+    anims.push(el.animate(
+      [{ height:h + 'px', paddingTop:cs.paddingTop, paddingBottom:cs.paddingBottom, borderTopWidth:cs.borderTopWidth, borderBottomWidth:cs.borderBottomWidth },
+       { height:'0px', paddingTop:'0px', paddingBottom:'0px', borderTopWidth:'0px', borderBottomWidth:'0px' }],
+      { duration:480, delay:300, easing:'cubic-bezier(.65,0,.35,1)', fill:'forwards' }));
+  }
+  Promise.race([Promise.allSettled(anims.map(a => a.finished)), new Promise(res => setTimeout(res, 2200))]).then(() => layer.remove());
+  return new Promise(res => setTimeout(res, 800));   // rows reflow now; shards keep falling above the page
+}
+
+function shatterThen(id, commit, gone) {
+  const box = $('reqList');
+  const el = state.tab === 'reqs' ? box.querySelector(`.entry[data-k="${CSS.escape(id)}"]`) : null;
+  if (!el || REDUCED() || !el.animate || shattering.has(id)) { commit(); return; }
+  shattering.add(id);
+  shatterEntry(el, box, gone).then(() => {
+    shattering.delete(id);
+    const first = new Map([...box.querySelectorAll('.entry')].filter(e => e !== el).map(e => [e.dataset.k, e.getBoundingClientRect()]));
+    commit();                                              // state, localStorage, toast, render()
+    box.querySelectorAll('.entry').forEach(e => e.getAnimations().forEach(a => a.cancel()));   // replace the generic stagger-in
+    box.querySelectorAll('.entry').forEach(e => {
+      if (e.dataset.k === id) {                             // the cancelled row settles back in as "Canceled"
+        e.animate([{ opacity:0, transform:'scale(.95)' }, { opacity:1, transform:'none' }], { duration:420, easing:EASE });
+      } else {                                              // the rows below glide into their new place
+        const a = first.get(e.dataset.k); if (!a) return;
+        const b = e.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+        if (dx || dy) e.animate([{ transform:`translate(${dx}px,${dy}px)` }, { transform:'none' }], { duration:360, easing:EASE });
+      }
+    });
+  });
+}
+
+function shatterThenCancel(id, reason) { shatterThen(id, () => doCancel(id, reason)); }
+let armedAt = 0;
+function disarm() {
+  document.querySelectorAll('.fab-del.armed').forEach(x => { x.classList.remove('armed'); x.title = t('expOptions'); x.setAttribute('aria-label', x.title); });
+}
+function pressRejected(btn) {
+  if (!btn.classList.contains('armed')) {
+    disarm(); armedAt = Date.now(); btn.classList.add('armed');
+    btn.title = t('delRejected'); btn.setAttribute('aria-label', btn.title);
+    return;
+  }
+  if (Date.now() - armedAt < 400) return;                 // a double-click must not delete
+  const id = btn.dataset.arm, r = myReqs().find(x => x.id === id);
+  if (!r || r.status !== 'Rejected') return;
+  const i = info(r);
+  shatterThen(id, async () => {
+    if (window.DB && DB.isHttp()) {
+      await DB.post('api/requests.php', { action: 'delete', id, userId: me().id });
+    } else {
+      write(K.reqs, getReqs().filter(x => x.id !== id));
+      addUpdate('Reset', 'uRemoved', { n:i.name, s:i.subject });
+    }
+    toast(t('tRemoved')); render();
+  }, true);
+}
+
+async function toggleReminder(id, btn) {
+  const req = myReqs().find(x => x.id === id); if (!req) return;
+  const inf = info(req);
+  let rems = getReminders();
+  const isOn = rems.includes(id);
+  const nowOn = !isOn;
+  if (window.DB && DB.isHttp()) {
+    await DB.post('api/reminders.php', { requestId: id, studentId: me().id, enabled: nowOn });
+    await DB.post('api/updates.php', {
+      action: 'add', userId: me().id, type: 'Reminder',
+      key: nowOn ? 'uRemindOn' : 'uRemindOff',
+      params: nowOn ? { n:inf.name, s:inf.subject, d:fmtDate(inf.date) } : { n:inf.name, s:inf.subject }
+    });
+    renderInfoMenu();
+    if (state.tab === 'home') renderHomeProgress();
+  } else {
+    if (isOn) {
+      rems = rems.filter(x => x !== id);
+      write(K.reminders, rems);
+      addUpdate('Reminder', 'uRemindOff', { n:inf.name, s:inf.subject });
+    } else {
+      rems.push(id);
+      write(K.reminders, rems);
+      addUpdate('Reminder', 'uRemindOn', { n:inf.name, s:inf.subject, d:fmtDate(inf.date) });
+    }
+  }
+  toast(t(nowOn ? 'tRemindOn' : 'tRemindOff', { n:inf.name }));
+  btn.classList.toggle('on', nowOn);
+  btn.setAttribute('aria-pressed', nowOn);
+  btn.title = t(nowOn ? 'remindedBtn' : 'remindBtn');
+  btn.setAttribute('aria-label', btn.title);
+  btn.classList.remove('bling');
+  void btn.offsetWidth;
+  btn.classList.add('bling');
+  setTimeout(() => btn.classList.remove('bling'), 700);
+}
+
+/* ---------- Events ---------- */
+$('updPrev').onclick = () => stepSlide(-1);
+$('updNext').onclick = () => stepSlide(1);
+$('updCard').addEventListener('mouseenter', () => {
+  if (updPaused) return;
+  updPaused = true;
+  if (updTimer) {
+    updRem = Math.max(0, updRem - (Date.now() - updStart));
+    clearTimeout(updTimer);
+    updTimer = null;
+  }
+});
+$('updCard').addEventListener('mouseleave', () => {
+  if (!updPaused) return;
+  updPaused = false;
+  if (state.tab === 'home' && state.updSlides.length > 1) {
+    updStart = Date.now();
+    updTimer = setTimeout(() => stepSlide(1), updRem > 80 ? updRem : UPD_MS);
+  }
+});
+
+$('infoBtn').onclick = e => { e.stopPropagation(); toggleInfoMenu(); };
+$('markReadBtn').onclick = async () => {
+  if (window.DB && DB.isHttp()) {
+    await DB.post('api/updates.php', { action: 'mark_all_read', userId: me().id });
+  } else {
+    write(K.updates, getUpdates().map(u => ({ ...u, read:true })));
+  }
+  renderInfoMenu();
+  if (state.tab === 'home') renderHomeProgress();
+};
+$('clearInfoBtn').onclick = async () => {
+  if (window.DB && DB.isHttp()) {
+    await DB.post('api/updates.php', { action: 'clear', userId: me().id });
+  } else {
+    write(K.updates, []);
+  }
+  renderInfoMenu();
+  if (state.tab === 'home') renderHomeProgress();
+};
+
+const holdBtn = $('confYes');
+holdBtn.addEventListener('pointerdown', startHold);
+holdBtn.addEventListener('pointerup', cancelHold);
+holdBtn.addEventListener('pointerleave', cancelHold);
+holdBtn.addEventListener('pointercancel', cancelHold);
+holdBtn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) startHold(e); });
+holdBtn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') cancelHold(); });
+holdBtn.onclick = e => {
+  if (state.conf && state.conf.hold) { e.preventDefault(); return; }
+  if (!validateReason()) return;
+  const fn = state.conf && state.conf.fn; closeOv('confOv'); if (fn) fn();
+};
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('#infoWrap')) toggleInfoMenu(false);
+
+  const b = e.target.closest('button'), d = b && b.dataset;
+  if (!e.target.closest('.fab-del')) disarm();
+  if (b && d.close !== undefined) {
+    const ov = b.closest('.overlay');
+    if (ov.id === 'bookedOkOv') stopOkTimer();
+    if (ov.id === 'confOv') cancelHold();
+    return ov.classList.remove('open');
+  }
+  if (!b) {
+    const row = e.target.closest('[data-row]');
+    if (row && !e.target.closest('a,button,input,textarea,select') && !String(getSelection())) {
+      const id = row.dataset.row, open = state.exp.has(id);
+      if (open) state.exp.delete(id); else state.exp.add(id);
+      row.classList.toggle('open', !open);
+      row.querySelector('[data-exp]')?.setAttribute('aria-expanded', !open);
+    }
+    return;
+  }
+
+  if (d.upddot !== undefined) {
+    const target = Number(d.upddot);
+    const dir = target >= state.updIdx ? 1 : -1;
+    state.updIdx = target;
+    renderUpdSlide(dir);
+  }
+  else if (d.jump) {
+    const updList = getUpdates().map(u => {
+      const match = (d.jump === 'Pending' && u.type === 'Booked') || u.type === d.jump;
+      return match ? { ...u, read:true } : u;
+    });
+    write(K.updates, updList);
+    if (window.DB && DB.isHttp()) {
+      DB.post('api/updates.php', { action: 'mark_all_read', userId: me().id });
+    }
+    state.status = d.jump; state.focus = null; state.qReq = ''; $('qReq').value = ''; setTab('reqs');
+  }
+  else if (d.hcal) { state.homeCal.m += +d.hcal; renderHomeCal(); }
+  else if (d.hday) {
+    const prevBtn = $('homeCal').querySelector('.hcal-d.sel');
+    state.homeDate = d.hday;
+    if (prevBtn && prevBtn !== b) {
+      prevBtn.classList.remove('sel');
+      b.classList.add('sel');
+      moveHcalLiquid(prevBtn, b);
+      renderHomeEvents();
+    } else if (!prevBtn) {
+      b.classList.add('sel');
+      syncHcalLiquid(true);
+      renderHomeEvents();
+    }
+  }
+  else if (d.lang) { lang = d.lang; localStorage.setItem(LANG_KEY, lang); applyI18n(); render(); }
+  else if (d.acc) {
+    const was = state.open[d.acc];
+    if (state.tab === 'slots') ['mode','subject','coun','time','cal'].forEach(k => state.open[k] = false);
+    state.open[d.acc] = !was; renderSide(); syncGlides(true);
+  }
+  else if (d.mode) { state.mode = d.mode; render(); }
+  else if (d.subj) { const i = state.subjects.indexOf(d.subj); if (i>=0) state.subjects.splice(i,1); else state.subjects.push(d.subj); render(); }
+  else if (d.counsel) { state.counsel = !(state.counsel && !state.counselSubj); state.counselSubj = null; state.subjects = []; render(); }
+  else if (d.csubj) { if (state.counselSubj === d.csubj) { state.counsel = false; state.counselSubj = null; } else { state.counsel = true; state.counselSubj = d.csubj; state.subjects = []; } render(); }
+  else if (d.tod) { state.tod = state.tod===d.tod ? null : d.tod; state.time = ''; render(); }
+  else if (d.cal) { state.cal.m += +d.cal; renderSide(); }
+  else if (d.day) { state.date = state.date===d.day ? null : d.day; render(); }
+  else if (d.status) { state.status = d.status; state.focus = null; render(); }
+  else if (d.focus) { state.focus = state.focus===d.focus ? null : d.focus; render(); }
+  else if (d.view) { state.view[b.closest('#view-slots')?'slots':'reqs'] = d.view; render(); }
+  else if (d.book) openBook(d.book);
+  else if (d.rqsugg) {
+    const box = $('rqReason'), v = box.value.trim();
+    if (!v || t('rqChips').includes(v)) box.value = d.rqsugg;
+    else if (!v.includes(d.rqsugg)) box.value = `${v}; ${d.rqsugg}`.slice(0, 300);
+    $('rqErr').classList.remove('show'); box.classList.remove('bad'); box.focus();
+  }
+  else if (d.sugg) { $('topic').value = d.sugg; $('topic').classList.remove('bad'); $('topicErr').classList.remove('show'); $('topic').focus(); }
+  else if (d.rqcoun) pickCoun(d.rqcoun);
+  else if (d.rqtype) { state.rq.type = d.rqtype; syncRq(); }
+  else if (d.rqmode) { state.rq.mode = d.rqmode; syncRq(); }
+  else if (d.copy) copyText(d.copy);
+  else if (d.exp) { const open = state.exp.has(d.exp); if (open) state.exp.delete(d.exp); else state.exp.add(d.exp); const row = b.closest('.entry'); row.classList.toggle('open', !open); b.setAttribute('aria-expanded', !open); }
+  else if (d.arm) pressRejected(b);
+  else if (d.edit) openEdit(d.edit);
+  else if (d.edmode) { editMode = d.edmode; syncEd(); }
+  else if (d.remind) toggleReminder(d.remind, b);
+  else if (d.cancel) {
+    const r = getReqs().find(x => x.id === d.cancel);
+    if (!r) return;
+    const i = info(r);
+    ask({
+      title:t('cfCancelT'), text:t('cfCancelX',{n:esc(i.name),d:fmtDate(i.date)}),
+      yes:t('cfCancelY'), no:t('cfCancelN'), hold:true, requireReason:(r.status === 'Approved'),
+      fn:reason => shatterThenCancel(r.id, reason)
+    });
+  }
+  else if (b.id==='reqBtn' || b.id==='eReq') openReq();
+  else if (b.id==='clrBtn' || b.id==='eClear') { if (state.tab==='slots') { state.q=''; $('q').value=''; state.mode='All'; state.subjects=[]; state.tod=null; state.time=''; state.date=null; state.counsel=false; state.counselSubj=null; } else { state.status='All'; state.focus=null; state.qReq=''; $('qReq').value=''; } render(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'fTime') { state.time = e.target.value; state.tod = null; render(); } });
+$('bookedOkClose').onclick = () => { stopOkTimer(); closeOv('bookedOkOv'); };
+$('tab-home').onclick = () => setTab('home');
+$('tab-slots').onclick = () => setTab('slots');
+$('tab-reqs').onclick = () => setTab('reqs');
+$('q').oninput = e => { state.q = e.target.value; renderSlots(); };
+$('qReq').oninput = e => { state.qReq = e.target.value; renderReqs(true); };
+$('topic').oninput = e => { if (e.target.value.trim()) { e.target.classList.remove('bad'); $('topicErr').classList.remove('show'); } };
+$('topic').onkeydown = e => { if (e.key==='Enter' && !$('bookSubmit').disabled) submitBook(); };
+$('confReason').oninput = e => { if (e.target.value.trim()) { e.target.classList.remove('bad'); $('confReasonErr').classList.remove('show'); } };
+$('bookSubmit').onclick = submitBook;
+$('rqSend').onclick = sendReq;
+$('rqCoun').addEventListener('input', onCounInput);
+$('rqCoun').addEventListener('keydown', e => {
+  const opts = [...$('rqCounList').querySelectorAll('.coun-opt')];
+  if (e.key === 'ArrowDown' && opts.length) { e.preventDefault(); opts[0].focus(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (!state.rq.coun && opts.length === 1) pickCoun(opts[0].dataset.rqcoun); }
+});
+$('rqCounList').addEventListener('keydown', e => {
+  const opts = [...$('rqCounList').querySelectorAll('.coun-opt')], k = opts.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' && k < opts.length - 1) { e.preventDefault(); opts[k + 1].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); (k > 0 ? opts[k - 1] : $('rqCoun')).focus(); }
+});
+$('logoutBtn').onclick = async () => { if (window.DB && DB.isHttp()) await DB.post('api/auth.php', { action: 'logout' }); localStorage.removeItem(K.session); location.href = 'index.html'; };
+$('resetBtn').onclick = () => ask({
+  title:t('cfResetT'), text:t('cfResetX'), yes:t('cfResetY'), no:t('cfResetN'),
+  fn:async () => {
+    if (window.DB && DB.isHttp()) {
+      await DB.sync();
+    } else {
+      seed();
+      localStorage.removeItem(K.session);
+    }
+    Object.assign(state, { tab:'home', q:'', mode:'All', subjects:[], tod:null, time:'', date:null, counsel:false, counselSubj:null, status:'All', focus:null, qReq:'', updIdx:0, homeDate:today() });
+    $('q').value = ''; $('qReq').value = ''; state.exp.clear();
+    toast(t('tReset')); render();
+  }
+});
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => {
+  if (e.target === o) {
+    if (o.id === 'bookedOkOv') stopOkTimer();
+    if (o.id === 'confOv') cancelHold();
+    o.classList.remove('open');
+  }
+}));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    disarm();
+    toggleInfoMenu(false);
+    stopOkTimer();
+    cancelHold();
+    document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+  }
+});
+addEventListener('resize', () => { syncGlides(true); syncHcalLiquid(false); });
+const onClose = (id, fn) => new MutationObserver(() => { if (!$(id).classList.contains('open')) fn(); }).observe($(id), { attributes:true, attributeFilter:['class'] });
+onClose('failOv', popSlot);
+onClose('reqOkOv', stopReqOk);
+loadStaff();
+if (window.DB && DB.isHttp()) {
+  DB.sync().then(() => { applyI18n(); render(); });
+} else {
+  applyI18n(); render();
+}
+</script>
+</body>
+</html>

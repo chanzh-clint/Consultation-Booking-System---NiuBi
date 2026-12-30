@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Account – Consultation Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Libre+Franklin:wght@500;600;700;800&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --navy:#102a56;
+  --navy-deep:#071936;
+  --royal:#2563eb;
+  --gold:#fbbf24;
+  --gold-hover:#f59e0b;
+  --gold-soft:#fff7db;
+  --bg:#f1f6ff;
+  --bg-glow:#dbeafe;
+  --card:#ffffff;
+  --card-border:#d8e5f7;
+  --input-bg:#ffffff;
+  --input-border:#b9cbea;
+  --text:#102042;
+  --muted:#5b6d8b;
+  --label:#0f265c;
+  --link:#1d4ed8;
+  --err:#b91c1c;
+  --err-bg:#fee2e2;
+  --err-border:#f5a3a3;
+  --ok:#15803d;
+  --ok-bg:#dcfce7;
+  --ok-border:#86efac;
+  --shadow:0 18px 45px rgba(16,42,86,.12);
+  --crest-opacity:.14;
+}
+
+body.dark{
+  --bg:#020817;
+  --bg-glow:#123b78;
+  --card:#081d3e;
+  --card-border:#1d477f;
+  --input-bg:#030d24;
+  --input-border:#4b6fa8;
+  --text:#eef4ff;
+  --muted:#b7c8e6;
+  --label:#fff7db;
+  --link:#fff7db;
+  --err:#fca5a5;
+  --err-bg:rgba(185,28,28,.22);
+  --err-border:rgba(248,113,113,.45);
+  --ok:#86efac;
+  --ok-bg:rgba(21,128,61,.22);
+  --ok-border:rgba(134,239,172,.45);
+  --shadow:0 22px 55px rgba(0,0,0,.48);
+  --crest-opacity:.09;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  color:var(--text);
+  font:15px/1.6 'Fira Sans',sans-serif;
+  transition:background-color .25s ease,color .25s ease;
+}
+
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+header{
+  background:linear-gradient(135deg,#061633,#16479a);
+  color:#fff;
+  border-bottom:3px solid var(--gold);
+  box-shadow:0 5px 20px rgba(16,42,86,.18);
+  position:relative;
+  z-index:10;
+}
+body.dark header{background:linear-gradient(135deg,#020817,#0d2d61)}
+
+.bar{
+  max-width:1200px;
+  margin:auto;
+  padding:14px 24px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:14px;margin-right:auto}
+.brand img{height:44px;width:52px;object-fit:contain}
+.brand h1{margin:0;font:700 21px/1.15 'Merriweather',serif;color:#fff}
+.brand p{margin:2px 0 0;color:#b8cbe0;font-size:12.5px}
+
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.langs{
+  display:inline-flex;
+  gap:4px;
+  padding:3px;
+  background:#0f265c;
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;
+}
+.langs button,#mode{
+  border:0;
+  border-radius:999px;
+  padding:5px 13px;
+  background:transparent;
+  color:#fff;
+  font-family:'Libre Franklin',sans-serif;
+  font-weight:700;
+  font-size:12.5px;
+  cursor:pointer;
+  transition:.18s ease;
+}
+.langs .on{background:var(--gold);color:#09183d}
+#mode:hover,.langs button:hover:not(.on){background:rgba(255,255,255,.14)}
+#mode.selected{background:var(--gold-soft);color:#09183d}
+
+.reset{
+  border:1px solid rgba(255,255,255,.32);
+  border-radius:8px;
+  padding:7px 14px;
+  background:#0f265c;
+  color:#fff;
+  font-family:'Libre Franklin',sans-serif;
+  font-weight:700;
+  font-size:12.5px;
+  cursor:pointer;
+  transition:.18s ease;
+}
+.reset:hover{background:#1b3b88;border-color:var(--gold);color:var(--gold-soft)}
+
+.page{
+  flex:1;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  background:radial-gradient(circle at 18% 20%,var(--bg-glow) 0,transparent 38%),var(--bg);
+}
+
+/* ===== Draggable Cat Assistant ===== */
+.cat-widget{
+  position:fixed;
+  right:28px;
+  bottom:24px;
+  z-index:1200;
+  user-select:none;
+  touch-action:none;
+}
+
+.cat-btn{
+  position:relative;
+  width:84px;
+  height:70px;
+  border:0;
+  padding:0;
+  background:transparent;
+  cursor:grab;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .18s ease;
+  filter:drop-shadow(0 8px 16px rgba(10,30,70,.28));
+}
+.cat-btn:active{cursor:grabbing;transform:scale(.96)}
+.cat-btn:hover{transform:translateY(-3px)}
+
+.cat-svg{
+  width:100%;
+  height:100%;
+  overflow:visible;
+  pointer-events:none;
+}
+
+.cat-tail{
+  transform-box:fill-box;
+  transform-origin:15% 80%;
+  animation:catTailSwing 2.2s ease-in-out infinite;
+}
+
+@keyframes catTailSwing{
+  0%,100%{transform:rotate(-8deg)}
+  50%{transform:rotate(14deg)}
+}
+
+.cat-eye{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:catBlink 4s infinite;
+}
+
+@keyframes catBlink{
+  0%,45%,49%,100%{transform:scaleY(1)}
+  47%{transform:scaleY(0.1)}
+}
+
+.cat-body-group{
+  transform-box:fill-box;
+  transform-origin:bottom center;
+  animation:catBreathe 3s ease-in-out infinite;
+}
+
+@keyframes catBreathe{
+  0%,100%{transform:scaleY(1)}
+  50%{transform:scaleY(1.03)}
+}
+
+.cat-btn:hover .cat-tail{animation-duration:0.75s}
+
+.cat-qmark{
+  position:absolute;
+  top:-6px;
+  right:2px;
+  width:24px;
+  height:24px;
+  border-radius:999px;
+  background:var(--gold);
+  color:#071936;
+  font-family:'Libre Franklin',sans-serif;
+  font-weight:800;
+  font-size:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid #fff;
+  box-shadow:0 4px 10px rgba(0,0,0,.22);
+  animation:qmarkBob 1.8s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes qmarkBob{
+  0%,100%{transform:translateY(0) rotate(-6deg)}
+  50%{transform:translateY(-4px) rotate(6deg)}
+}
+
+.cat-chat{
+  position:absolute;
+  right:0;
+  bottom:82px;
+  width:300px;
+  max-width:calc(100vw - 32px);
+  background:var(--card);
+  color:var(--text);
+  border:1.5px solid var(--card-border);
+  border-top:4px solid var(--gold);
+  border-radius:16px;
+  box-shadow:0 18px 42px rgba(6,22,51,.28);
+  overflow:hidden;
+  display:none;
+  flex-direction:column;
+  animation:chatPop .18s ease-out;
+}
+.cat-chat.open{display:flex}
+.cat-chat.open-down{bottom:auto;top:82px}
+.cat-chat.open-right{right:auto;left:0}
+
+@keyframes chatPop{
+  from{opacity:0;transform:scale(.94) translateY(6px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+.cat-chat-head{
+  background:linear-gradient(135deg,#061633,#16479a);
+  color:#fff;
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-family:'Libre Franklin',sans-serif;
+  font-size:13.5px;
+  font-weight:700;
+}
+.cat-chat-close{
+  border:0;
+  background:rgba(255,255,255,.16);
+  color:#fff;
+  width:24px;
+  height:24px;
+  border-radius:999px;
+  cursor:pointer;
+  font-size:14px;
+  line-height:1;
+}
+.cat-chat-close:hover{background:rgba(255,255,255,.3)}
+
+.cat-chat-body{
+  padding:12px;
+  max-height:195px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  font-size:13px;
+  line-height:1.45;
+}
+.cat-msg{padding:8px 11px;border-radius:12px;max-width:92%}
+.cat-msg.bot{background:var(--bg);color:var(--text);border:1px solid var(--card-border);align-self:flex-start}
+.cat-msg.user{background:var(--royal);color:#fff;align-self:flex-end}
+
+.cat-options{
+  padding:8px 10px 12px;
+  border-top:1px solid var(--card-border);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.cat-opt{
+  text-align:left;
+  border:1px solid var(--card-border);
+  background:var(--input-bg);
+  color:var(--label);
+  border-radius:9px;
+  padding:7px 10px;
+  font-family:'Libre Franklin',sans-serif;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.15s ease;
+}
+.cat-opt:hover{border-color:var(--gold);background:var(--gold-soft);color:#071936}
+
+.cat-input-row{
+  display:flex;
+  gap:6px;
+  padding:8px 10px 10px;
+  border-top:1px solid var(--card-border);
+  background:var(--card);
+}
+.cat-input-row input{
+  flex:1;
+  min-width:0;
+  padding:7px 10px;
+  font-size:12.5px;
+  border-radius:9px;
+  border:1px solid var(--input-border);
+  background:var(--input-bg);
+  color:var(--text);
+}
+.cat-send{
+  border:0;
+  border-radius:9px;
+  padding:0 12px;
+  background:var(--gold);
+  color:#071936;
+  font-family:'Libre Franklin',sans-serif;
+  font-size:12.5px;
+  font-weight:800;
+  cursor:pointer;
+  transition:.15s ease;
+}
+.cat-send:hover{background:var(--gold-hover)}
+body.dark .cat-opt:hover{background:rgba(251,191,36,.2);color:#fff7db}
+
+.page::before{content:"";position:absolute;z-index:0}
+
+.page::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  right:39%;
+  top:-12%;
+  width:48px;
+  height:124%;
+  opacity:.55;
+  filter:blur(8px);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
+  border-radius:50%;
+  transform:rotate(-10deg);
+  animation:waveGlowRight 6s ease-in-out infinite alternate;
+}
+
+@keyframes waveGlowRight{
+  from{transform:translateX(18px) rotate(-8deg)}
+  to{transform:translateX(-34px) rotate(8deg)}
+}
+
+.register-grid{
+  position:relative;
+  z-index:3;
+  width:100%;
+  max-width:1200px;
+  margin:auto;
+  padding:34px 24px 44px;
+  display:grid;
+  grid-template-columns:450px 1fr;
+  gap:56px;
+  align-items:center;
+}
+
+.right-copy{
+  position:relative;
+  z-index:3;
+  color:#ffffff;
+  padding:16px 8px 16px 28px;
+}
+
+.right-copy h2{
+  margin:0 0 18px;
+  font-family:'Fira Sans',sans-serif;
+  font-weight:800;
+  font-size:clamp(2.4rem,4.2vw,3.6rem);
+  line-height:1.1;
+  color:#ffffff;
+  letter-spacing:-0.5px;
+  text-shadow:0 3px 16px rgba(6,22,51,.55);
+}
+
+.right-copy .welcome-line{
+  width:min(360px,100%);
+  height:3px;
+  background:var(--gold);
+  margin:0 0 18px;
+  border-radius:2px;
+  box-shadow:0 2px 10px rgba(6,22,51,.35);
+}
+
+.right-copy p{
+  margin:0;
+  font-family:'Fira Sans',sans-serif;
+  font-weight:700;
+  font-size:clamp(1.1rem,1.8vw,1.4rem);
+  color:#f8fbff;
+  text-shadow:0 2px 12px rgba(6,22,51,.6);
+}
+
+.page .bubble{
+  position:absolute;
+  z-index:2;
+  display:block;
+  pointer-events:none;
+  border:1px solid rgba(255,255,255,.48);
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.42),rgba(255,255,255,.10) 42%,rgba(255,255,255,.04) 72%);
+  box-shadow:inset 8px 8px 22px rgba(255,255,255,.18),inset -8px -8px 20px rgba(0,45,130,.12),0 8px 28px rgba(3,45,120,.16);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+}
+.page .bubble::before{content:"";position:absolute;width:22%;height:22%;top:15%;left:20%;border-radius:50%;background:rgba(255,255,255,.78);filter:blur(1px)}
+.page .bubble::after{content:"";position:absolute;width:9%;height:9%;top:34%;left:43%;border-radius:50%;background:rgba(255,255,255,.42)}
+
+.bubble-one{right:5%;bottom:-4%;width:210px;height:210px;animation:bubbleFloatOne 13s ease-in-out infinite}
+.bubble-two{right:26%;bottom:6%;width:128px;height:128px;animation:bubbleFloatTwo 9s ease-in-out infinite}
+.bubble-three{right:3%;top:18%;width:120px;height:120px;animation:bubbleFloatThree 11s ease-in-out infinite}
+.bubble-four{right:20%;top:14%;width:32px;height:32px;animation:bubbleFloatFour 7s ease-in-out infinite}
+.bubble-five{right:38%;bottom:20%;width:24px;height:24px;animation:bubbleFloatFive 10s ease-in-out infinite}
+.bubble-six{right:34%;top:32%;width:20px;height:20px;animation:bubbleFloatSix 6s linear infinite}
+.bubble-seven{right:14%;top:42%;width:48px;height:48px;animation:bubbleFloatSeven 11s ease-in-out infinite}
+.bubble-eight{right:42%;top:22%;width:26px;height:26px;animation:bubbleFloatEight 8s ease-in-out infinite}
+
+@keyframes bubbleFloatOne{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(-22px,-18px) rotate(180deg)}}
+@keyframes bubbleFloatTwo{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,-22px)}}
+@keyframes bubbleFloatThree{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(-18px,20px) rotate(180deg)}}
+@keyframes bubbleFloatFour{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-18px,-16px) scale(1.12)}}
+@keyframes bubbleFloatFive{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,-24px)}}
+@keyframes bubbleFloatSix{from{transform:rotate(0deg) translateX(0)}to{transform:rotate(360deg) translateX(-16px)}}
+@keyframes bubbleFloatSeven{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(16px,20px) rotate(180deg)}}
+@keyframes bubbleFloatEight{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,-15px)}}
+
+.card{
+  position:relative;
+  z-index:3;
+  width:100%;
+  background:var(--card);
+  padding:30px 28px 26px;
+  border-radius:16px;
+  border:1px solid var(--card-border);
+  border-top:5px solid var(--royal);
+  box-shadow:var(--shadow);
+  transition:min-height .25s ease,border-color .25s ease,box-shadow .25s ease,background-color .25s ease;
+}
+body.dark .card{border-top-color:var(--gold)}
+
+.card-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:.45px;
+  text-transform:uppercase;
+  padding:4px 10px;
+  border-radius:999px;
+  background:var(--gold-soft);
+  color:var(--navy);
+  border:1px solid #f0cf65;
+  margin-bottom:10px;
+}
+body.dark .card-kicker{background:rgba(251,191,36,.15);color:var(--gold-soft);border-color:rgba(251,191,36,.35)}
+
+.card h2{margin:0 0 4px;color:var(--label);font:700 24px/1.25 'Merriweather',serif}
+.card-lead{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+
+label{
+  display:block;
+  margin:13px 0 5px;
+  font-family:'Libre Franklin',sans-serif;
+  font-weight:700;
+  font-size:13px;
+  color:var(--label);
+}
+input,select,button.submit,.back{font-family:'Libre Franklin',sans-serif}
+
+input,select{
+  width:100%;
+  padding:11px 13px;
+  border:1.5px solid var(--input-border);
+  border-radius:9px;
+  background:var(--input-bg);
+  color:var(--text);
+  font-size:14.5px;
+  transition:border-color .16s ease,box-shadow .16s ease,color .16s ease,background-color .16s ease;
+}
+input:hover,select:hover{border-color:var(--royal)}
+body.dark input:hover,body.dark select:hover{border-color:var(--gold)}
+input:focus,select:focus{outline:0;border-color:var(--royal);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+body.dark input:focus,body.dark select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.18)}
+
+input.field-invalid{border-color:var(--err)}
+
+/* Inline field error text */
+.field-err{
+  margin-top:5px;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--err);
+  min-height:0;
+}
+.field-err:empty{display:none}
+
+.input-wrap{position:relative;overflow:visible}
+.input-wrap.has-toggle input{padding-right:44px}
+
+.toggle-pw{
+  position:absolute;
+  right:9px;
+  top:50%;
+  transform:translateY(-50%);
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:17px;
+  cursor:pointer;
+  padding:4px 6px;
+  border-radius:6px;
+  line-height:1;
+}
+.toggle-pw:hover{color:var(--label);background:rgba(37,99,235,.08)}
+
+.password-rules{
+  --pr-bg:#eef4ff;
+  --pr-border:#bfd0ed;
+  --pr-bad-text:#b91c1c;
+  --pr-ok-text:#15803d;
+  margin-top:9px;
+  padding:10px 14px;
+  display:grid;
+  gap:6px;
+  border-radius:10px;
+  background:var(--pr-bg);
+  border:1.5px solid var(--pr-border);
+  transition:background-color .2s ease,border-color .2s ease;
+}
+body.dark .password-rules{
+  --pr-bg:#051636;
+  --pr-border:#2c5596;
+  --pr-bad-text:#fca5a5;
+  --pr-ok-text:#86efac;
+}
+.password-rules .rule-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:2px 0;
+  background:transparent;
+  border:0;
+  font-family:'Libre Franklin',sans-serif;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--pr-bad-text);
+  transition:color .16s ease;
+}
+.password-rules .rule-item.valid{color:var(--pr-ok-text)}
+
+button.submit{
+  width:100%;
+  margin-top:20px;
+  padding:13px 16px;
+  border:0;
+  border-radius:9px;
+  background:linear-gradient(135deg,#fcd34d,#f59e0b);
+  color:#071936;
+  font-family:'Libre Franklin',sans-serif;
+  font-weight:800;
+  font-size:15px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  box-shadow:0 8px 20px rgba(245,158,11,.28);
+  transition:background .2s ease,transform .15s ease,box-shadow .2s ease;
+}
+button.submit:hover:not(:disabled){background:linear-gradient(135deg,#fde68a,#fbbf24);transform:translateY(-1px)}
+button.submit.creating,button.submit.created{background:#d9f93d;color:#09183d;box-shadow:0 8px 24px rgba(217,249,61,.35)}
+button.submit:disabled{cursor:default;opacity:1}
+
+.btn-spinner{
+  width:16px;height:16px;border:2.5px solid #09183d;border-top-color:transparent;border-radius:999px;animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.msg{margin-top:12px;font-size:13px;font-weight:700;border-radius:8px;padding:0;transition:.18s ease}
+.msg.error{padding:9px 12px;background:var(--err-bg);border:1px solid var(--err-border);color:var(--err)}
+.msg.success{padding:9px 12px;background:var(--ok-bg);border:1px solid var(--ok-border);color:var(--ok)}
+
+.back{display:block;margin-top:16px;text-align:center;font-size:13.5px;font-weight:700;color:var(--link);text-decoration:none}
+.back:hover{text-decoration:underline;color:var(--gold-hover)}
+
+.card.success-stage{min-height:330px;border-top-color:#34d399;box-shadow:0 20px 55px rgba(52,211,153,.22);display:flex;flex-direction:column;justify-content:flex-end}
+.card.success-stage .form-fields,.card.success-stage .back,.card.success-stage .card-kicker,.card.success-stage .card-lead,.card.success-stage h2{opacity:0;pointer-events:none;transition:opacity .2s ease}
+.card.success-stage form{width:100%}
+.card.success-stage .msg{text-align:center}
+
+.input-wrap.bouncing input{color:transparent !important;-webkit-text-fill-color:transparent !important;caret-color:transparent !important}
+
+#pwScreenBounceCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:999;display:none}
+#pwScreenBounceCanvas.active{display:block}
+
+@media(max-width:920px){
+  .register-grid{grid-template-columns:1fr;gap:26px;padding:28px 18px 40px}
+  .right-copy{order:-1;padding:12px 4px;text-align:center}
+  .right-copy .welcome-line{margin:0 auto 14px}
+  .page::after{display:none}
+  .bubble-one{width:120px;height:120px;right:-4%;bottom:auto;top:16%}
+  .bubble-two{width:70px;height:70px;right:78%;bottom:auto;top:14%}
+  .bubble-three{width:60px;height:60px;right:10%;top:4%}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .page::before,.page::after,.page .bubble{animation:none!important}
+}
+
+.page::before{
+  left:calc(max(0px,(100% - 1200px) / 2) + 545px);right:0;top:0;width:auto;height:100%;
+  background:linear-gradient(160deg,rgba(4,22,80,.6),rgba(4,22,80,0) 50%),url("UUM.jpg") 52% center/cover no-repeat;
+  border-radius:0;transform:none;
+  clip-path:polygon(32px 0.0%,41px 4.2%,48px 8.3%,55px 12.5%,59px 16.7%,62px 20.8%,62px 25.0%,59px 29.2%,54px 33.3%,48px 37.5%,40px 41.7%,31px 45.8%,23px 50.0%,15px 54.2%,9px 58.3%,4px 62.5%,2px 66.7%,3px 70.8%,5px 75.0%,10px 79.2%,17px 83.3%,25px 87.5%,34px 91.7%,42px 95.8%,50px 100.0%,100% 100%,100% 0);
+  animation:photoWave 9s ease-in-out infinite alternate;
+}
+body.dark .page::before{filter:brightness(.7)}
+@keyframes photoWave{
+  0%{clip-path:polygon(32px 0.0%,41px 4.2%,48px 8.3%,55px 12.5%,59px 16.7%,62px 20.8%,62px 25.0%,59px 29.2%,54px 33.3%,48px 37.5%,40px 41.7%,31px 45.8%,23px 50.0%,15px 54.2%,9px 58.3%,4px 62.5%,2px 66.7%,3px 70.8%,5px 75.0%,10px 79.2%,17px 83.3%,25px 87.5%,34px 91.7%,42px 95.8%,50px 100.0%,100% 100%,100% 0)}
+  50%{clip-path:polygon(61px 0.0%,62px 4.2%,61px 8.3%,57px 12.5%,51px 16.7%,44px 20.8%,35px 25.0%,27px 29.2%,19px 33.3%,12px 37.5%,6px 41.7%,3px 45.8%,2px 50.0%,4px 54.2%,8px 58.3%,14px 62.5%,21px 66.7%,29px 70.8%,38px 75.0%,46px 79.2%,53px 83.3%,58px 87.5%,61px 91.7%,62px 95.8%,60px 100.0%,100% 100%,100% 0)}
+  100%{clip-path:polygon(47px 0.0%,40px 4.2%,31px 8.3%,22px 12.5%,15px 16.7%,9px 20.8%,4px 25.0%,2px 29.2%,3px 33.3%,5px 37.5%,10px 41.7%,17px 45.8%,25px 50.0%,34px 54.2%,42px 58.3%,50px 62.5%,56px 66.7%,60px 70.8%,62px 75.0%,61px 79.2%,58px 83.3%,53px 87.5%,46px 91.7%,38px 95.8%,29px 100.0%,100% 100%,100% 0)}
+}
+.page::after{left:calc(max(0px,(100% - 1200px) / 2) + 545px);right:auto;opacity:.3}
+.right-copy h2,.right-copy p{text-shadow:0 2px 12px rgba(0,20,60,.65)}
+.right-copy .welcome-line{width:44px;height:3px;background:var(--gold)}
+
+@media(min-width:921px){
+  .right-copy{align-self:start;padding:80px 8px 0 100px}
+  .right-copy p{max-width:11em;font-weight:500}
+}
+@media(max-width:920px){
+  .page{align-items:flex-start}
+  .page::before{left:0;top:0;height:240px;clip-path:ellipse(90% 100% at 50% 0);animation:photoWaveSmall 9s ease-in-out infinite alternate}
+}
+@keyframes photoWaveSmall{
+  from{clip-path:ellipse(86% 96% at 44% 0)}
+  to{clip-path:ellipse(96% 100% at 56% 0)}
+}
+
+/* 5: role cards */
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-cards .role-card{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border:1.5px solid var(--input-border);border-radius:12px;cursor:pointer}
+.role-card input{position:absolute;opacity:0;width:1px;height:1px}
+.role-icon{font-size:26px}
+.role-card:has(input:checked){border-color:var(--royal);background:rgba(37,99,235,.1)}
+.role-card:has(input:focus-visible){outline:3px solid var(--gold)}
+/* 7: match message */
+.match-msg{margin-top:5px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.match-msg.ok{color:var(--ok)}
+/* 8: grey until valid */
+.password-rules .rule-item{color:var(--muted)}
+.password-rules .rule-item.valid{color:var(--pr-ok-text)}
+/* 9: eye icons */
+.toggle-pw svg{display:block}
+/* 11: benefits */
+.benefits{list-style:none;padding:0;margin:18px 0 0;font-weight:600;text-shadow:0 2px 12px rgba(0,20,60,.65)}
+.benefits li{margin-bottom:6px}
+/* 12: separate theme button */
+#mode{background:#0f265c;border:1px solid rgba(255,255,255,.28)}
+/* 14 & 15: phones */
+@media(max-width:920px){
+  .bar{padding:8px 14px;gap:8px}
+  .brand img{height:32px;width:38px}
+  .brand h1{font-size:17px}
+  .brand p,.benefits{display:none}
+  .register-grid{padding-bottom:96px}
+  .cat-widget{right:12px;bottom:12px}
+  .cat-btn{width:60px;height:50px}
+  .cat-chat{bottom:62px}
+}
+/* 16: reduced motion */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="pwScreenBounceCanvas" aria-hidden="true"></canvas>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <img src="uum-logo.png" alt="Universiti Utara Malaysia Logo">
+      <div>
+        <h1>Consultation Desk</h1>
+        <p id="sub">Academic consultation booking</p>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="langs">
+        <button id="en" class="on">EN</button>
+        <button id="bm">BM</button>
+      </div>
+      <button id="mode" title="Toggle dark/light mode">🌓</button>
+      <button class="reset" id="reset">Reset Demo Data</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <span class="bubble bubble-one" aria-hidden="true"></span>
+  <span class="bubble bubble-two" aria-hidden="true"></span>
+  <span class="bubble bubble-three" aria-hidden="true"></span>
+  <span class="bubble bubble-four" aria-hidden="true"></span>
+  <span class="bubble bubble-five" aria-hidden="true"></span>
+  <span class="bubble bubble-six" aria-hidden="true"></span>
+  <span class="bubble bubble-seven" aria-hidden="true"></span>
+  <span class="bubble bubble-eight" aria-hidden="true"></span>
+
+  <div class="register-grid">
+    <section class="card" id="card">
+      <div class="card-kicker" id="kicker">UUM · SOC Portal</div>
+      <h2 id="title">Create an Account</h2>
+      <p class="card-lead" id="lead">Register your student or lecturer profile to book consultations.</p>
+
+      <form id="form" novalidate>
+        <div class="form-fields">
+          <label id="rl">Account Type</label>
+          <div class="role-cards" role="radiogroup" aria-labelledby="rl">
+            <label class="role-card">
+              <input type="radio" name="roleChoice" value="student" checked>
+              <span class="role-icon">🎓</span><span id="studentOption">Student</span>
+            </label>
+            <label class="role-card">
+              <input type="radio" name="roleChoice" value="lecturer">
+              <span class="role-icon">👩‍🏫</span><span id="lecturerOption">Lecturer</span>
+            </label>
+          </div>
+          <input type="hidden" id="role" value="student">
+
+          <label id="nl" for="name">Full Name</label>
+          <input id="name" autocomplete="name" required>
+          <div class="field-err" id="nameErr" role="alert"></div>
+
+          <label id="il" for="uid">Student or Staff ID</label>
+          <div class="input-wrap" id="uidWrap">
+            <input id="uid" placeholder="e.g. S1005 or L2005" required>
+          </div>
+          <div class="field-err" id="uidErr" role="alert"></div>
+
+          <label id="el" for="email">Email Address</label>
+          <input id="email" type="email" autocomplete="email" required>
+          <div class="field-err" id="emailErr" role="alert"></div>
+
+          <label id="pl" for="pw">Password</label>
+          <div class="input-wrap has-toggle" id="pwWrap">
+            <input id="pw" type="password" autocomplete="new-password" required aria-describedby="passwordRules">
+            <button type="button" class="toggle-pw" id="togglePw" aria-label="Toggle password visibility">👁️</button>
+          </div>
+          <div class="field-err" id="pwErr" role="alert"></div>
+
+          <div id="passwordRules" class="password-rules">
+            <div id="ruleLength" class="rule-item">✖ At least 8 characters</div>
+            <div id="ruleNumbers" class="rule-item">✖ At least 2 numbers</div>
+            <div id="ruleSymbol" class="rule-item">✖ At least 1 symbol</div>
+          </div>
+
+          <label id="cl" for="cpw">Confirm Password</label>
+          <div class="input-wrap has-toggle" id="cpwWrap">
+            <input id="cpw" type="password" autocomplete="new-password" required>
+            <button type="button" class="toggle-pw" id="toggleCpw" aria-label="Toggle confirm password visibility">👁️</button>
+          </div>
+          <div class="field-err" id="cpwErr" role="alert"></div>
+          <div class="match-msg" id="matchMsg" aria-live="polite"></div>
+        </div>
+
+        <button class="submit" id="submit">Create Account</button>
+        <div class="msg" id="msg" role="alert"></div>
+      </form>
+
+      <a class="back" id="back" href="index.html">Back to Sign In</a>
+    </section>
+
+    <section class="right-copy" aria-label="Welcome message">
+      <h2 id="welcomeTitle">Hello Friend !</h2>
+      <div class="welcome-line" aria-hidden="true"></div>
+      <p id="welcomeSub">Your consultation starts here ....</p>
+      <ul class="benefits">
+        <li id="b1"></li><li id="b2"></li><li id="b3"></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<!-- Floating Draggable Cat Assistant -->
+<div class="cat-widget" id="catWidget">
+  <div class="cat-chat" id="catChat" role="dialog" aria-label="Cat Assistant">
+    <div class="cat-chat-head">
+      <span id="catTitle">🐾 Mimi Helper</span>
+      <button type="button" class="cat-chat-close" id="catClose" aria-label="Close">×</button>
+    </div>
+    <div class="cat-chat-body" id="catBody"></div>
+    <div class="cat-options" id="catOptions"></div>
+    <form class="cat-input-row" id="catForm">
+      <input type="text" id="catInput" placeholder="Ask Mimi a question..." autocomplete="off">
+      <button type="submit" class="cat-send" id="catSend">Send</button>
+    </form>
+  </div>
+
+  <button type="button" class="cat-btn" id="catBtn" aria-label="Open assistant chat">
+    <svg class="cat-svg" viewBox="0 0 120 96" aria-hidden="true">
+      <g class="cat-tail">
+        <path d="M86 68 C108 66, 114 48, 104 38 C98 32, 90 36, 92 44 C94 50, 92 58, 82 60"
+              fill="#f8d2b6" stroke="#4b140d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M100 42 L106 44 M101 52 L108 55" stroke="#ee9a78" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <g class="cat-body-group">
+        <ellipse cx="64" cy="64" rx="34" ry="22" fill="#fffaf5" stroke="#4b140d" stroke-width="4"/>
+        <path d="M52 44 C72 40, 92 48, 94 64 C84 58, 66 56, 52 58 Z" fill="#f8d2b6"/>
+        <path d="M74 44 L72 52 M84 48 L80 56" stroke="#ee9a78" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="38" cy="80" rx="10" ry="6" fill="#fffaf5" stroke="#4b140d" stroke-width="3.5"/>
+        <ellipse cx="56" cy="82" rx="10" ry="6" fill="#fffaf5" stroke="#4b140d" stroke-width="3.5"/>
+        <path d="M18 52 C14 36, 20 18, 28 16 C32 15, 38 22, 42 26 C46 25, 52 25, 56 26 C60 22, 66 15, 70 16 C78 18, 82 36, 78 52 C74 68, 22 68, 18 52 Z"
+              fill="#fffaf5" stroke="#4b140d" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M26 22 C24 30, 26 36, 36 36 L34 26 Z" fill="#f8d2b6"/>
+        <path d="M68 22 C70 30, 68 36, 58 36 L60 26 Z" fill="#f8d2b6"/>
+        <path d="M40 27 L42 36 M54 27 L52 36" stroke="#ee9a78" stroke-width="3" stroke-linecap="round"/>
+        <ellipse class="cat-eye" cx="35" cy="46" rx="4.2" ry="4.8" fill="#4b140d"/>
+        <ellipse class="cat-eye" cx="59" cy="46" rx="4.2" ry="4.8" fill="#4b140d"/>
+        <ellipse cx="26" cy="52" rx="4.5" ry="2.2" fill="#f4a28c"/>
+        <ellipse cx="68" cy="52" rx="4.5" ry="2.2" fill="#f4a28c"/>
+        <ellipse cx="47" cy="50" rx="2.5" ry="1.8" fill="#4b140d"/>
+        <path d="M42 54 Q44.5 58 47 54 Q49.5 58 52 54" fill="none" stroke="#4b140d" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <span class="cat-qmark" aria-hidden="true">?</span>
+  </button>
+</div>
+
+<script src="api/db-client.js"></script>
+<script>
+const T = {
+  en: {
+    kicker: 'UUM · SOC Portal',
+    sub: 'Academic consultation booking',
+    title: 'Create an Account',
+    lead: 'Register your student or lecturer profile to book consultations.',
+    welcomeTitle: 'Hello Friend !',
+    welcomeSub: 'Your consultation starts here ....',
+    rl: 'Account Type',
+    nl: 'Full Name',
+    il: 'Student or Staff ID',
+    el: 'Email Address',
+    pl: 'Password',
+    cl: 'Confirm Password',
+    submit: 'Create Account',
+    creating: 'Creating account',
+    created: 'Account created',
+    back: 'Back to Sign In',
+    reset: 'Reset Demo Data',
+    resetConfirm: 'This will delete saved accounts, slots, and bookings. Continue?',
+    resetConfirmHttp: 'Clear the current login session and refresh data from the database?',
+    resetDone: 'Demo data cleared.',
+    resetSync: 'Session cleared and synced with database.',
+    errServer: 'Unable to reach the server. Please make sure Apache and MySQL are running in XAMPP.',
+    nameReq: 'Please enter your full name.',
+    emailReq: 'Please enter a valid email address.',
+    bad: 'Password needs 8 characters, 2 numbers, and 1 symbol.',
+    match: 'Passwords do not match.',
+    used: 'This ID already has an account.',
+    ok: 'Account created successfully.',
+    studentOption: 'Student',
+    lecturerOption: 'Lecturer',
+    ruleLength: 'At least 8 characters',
+    ruleNumbers: 'At least 2 numbers',
+    ruleSymbol: 'At least 1 symbol',
+    show: '👁️',
+    hide: '🙈'
+  },
+  bm: {
+    kicker: 'Portal UUM · SOC',
+    sub: 'Tempahan konsultasi akademik',
+    title: 'Cipta Akaun',
+    lead: 'Daftar profil pelajar atau pensyarah untuk menempah konsultasi.',
+    welcomeTitle: 'Hai Kawan !',
+    welcomeSub: 'Konsultasi anda bermula di sini ....',
+    rl: 'Jenis Akaun',
+    nl: 'Nama Penuh',
+    il: 'No. Pelajar atau ID Staf',
+    el: 'Alamat Emel',
+    pl: 'Kata Laluan',
+    cl: 'Sahkan Kata Laluan',
+    submit: 'Cipta Akaun',
+    creating: 'Sedang mencipta akaun',
+    created: 'Akaun berjaya dicipta',
+    back: 'Kembali ke Log Masuk',
+    reset: 'Set Semula Data Demo',
+    resetConfirm: 'Tindakan ini akan memadam akaun, slot, dan tempahan tersimpan. Teruskan?',
+    resetConfirmHttp: 'Kosongkan sesi log masuk semasa dan segerakkan data dari pangkalan data?',
+    resetDone: 'Data demo telah dikosongkan.',
+    resetSync: 'Sesi dikosongkan dan disegerakkan dengan pangkalan data.',
+    errServer: 'Tidak dapat menghubungi pelayan. Pastikan Apache dan MySQL berjalan di XAMPP.',
+    nameReq: 'Sila masukkan nama penuh anda.',
+    emailReq: 'Sila masukkan alamat emel yang sah.',
+    bad: 'Kata laluan perlu 8 aksara, 2 nombor dan 1 simbol.',
+    match: 'Kata laluan tidak sepadan.',
+    used: 'ID ini telah mempunyai akaun.',
+    ok: 'Akaun berjaya dicipta.',
+    studentOption: 'Pelajar',
+    lecturerOption: 'Pensyarah',
+    ruleLength: 'Sekurang-kurangnya 8 aksara',
+    ruleNumbers: 'Sekurang-kurangnya 2 nombor',
+    ruleSymbol: 'Sekurang-kurangnya 1 simbol',
+    show: '👁️',
+    hide: '🙈'
+  }
+};
+
+let lang = localStorage.getItem('cb_lang') === 'bm' ? 'bm' : 'en';
+let bounceAnimFrame = null;
+let isSubmitting = false;
+
+const enBtn = document.getElementById('en');
+const bmBtn = document.getElementById('bm');
+const modeBtn = document.getElementById('mode');
+const resetBtn = document.getElementById('reset');
+const card = document.getElementById('card');
+const form = document.getElementById('form');
+const submitBtn = document.getElementById('submit');
+const nameInput = document.getElementById('name');
+const uidInput = document.getElementById('uid');
+const emailInput = document.getElementById('email');
+const passwordInput = document.getElementById('pw');
+const confirmPasswordInput = document.getElementById('cpw');
+const togglePwBtn = document.getElementById('togglePw');
+const toggleCpwBtn = document.getElementById('toggleCpw');
+const message = document.getElementById('msg');
+
+const fieldErrors = {
+  name: document.getElementById('nameErr'),
+  uid: document.getElementById('uidErr'),
+  email: document.getElementById('emailErr'),
+  pw: document.getElementById('pwErr'),
+  cpw: document.getElementById('cpwErr')
+};
+
+function clearFieldErrors() {
+  Object.keys(fieldErrors).forEach((k) => {
+    fieldErrors[k].textContent = '';
+  });
+  [nameInput, uidInput, emailInput, passwordInput, confirmPasswordInput].forEach((el) => {
+    el.classList.remove('field-invalid');
+  });
+}
+
+function setFieldError(key, inputEl, text) {
+  clearFieldErrors();
+  if (inputEl) inputEl.classList.add('field-invalid');
+  if (fieldErrors[key]) fieldErrors[key].textContent = text;
+  setMessage(text, 'error');
+}
+
+function setMessage(text, type = '') {
+  message.classList.remove('error', 'success');
+  message.textContent = text || '';
+  if (text && type) message.classList.add(type);
+}
+
+function setSubmitState(state) {
+  const t = T[lang];
+  submitBtn.classList.remove('creating', 'created');
+  if (state === 'creating') {
+    submitBtn.disabled = true;
+    submitBtn.classList.add('creating');
+    submitBtn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>${t.creating}</span>`;
+  } else if (state === 'created') {
+    submitBtn.disabled = true;
+    submitBtn.classList.add('created');
+    submitBtn.textContent = t.created;
+  } else {
+    submitBtn.disabled = false;
+    submitBtn.textContent = t.submit;
+  }
+}
+
+function updateRule(id, isValid, ruleText) {
+  const rule = document.getElementById(id);
+  if (!rule) return;
+  rule.classList.toggle('valid', isValid);
+  rule.textContent = `${isValid ? '✔' : '✖'} ${ruleText}`;
+}
+
+function updatePasswordRules() {
+  const t = T[lang];
+  const password = String(passwordInput.value || '');
+  const digitCount = (password.match(/[0-9]/g) || []).length;
+  const hasSymbol = /[^A-Za-z0-9\s]/.test(password);
+
+  updateRule('ruleLength', password.length >= 8, t.ruleLength);
+  updateRule('ruleNumbers', digitCount >= 2, t.ruleNumbers);
+  updateRule('ruleSymbol', hasSymbol, t.ruleSymbol);
+}
+
+function setLanguage(nextLang) {
+  lang = nextLang === 'bm' ? 'bm' : 'en';
+  localStorage.setItem('cb_lang', lang);
+  renderCatChat();
+  enBtn.classList.toggle('on', lang === 'en');
+  bmBtn.classList.toggle('on', lang === 'bm');
+  updateText();
+}
+
+function updateText() {
+  const t = T[lang];
+  document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+  enBtn.classList.toggle('on', lang === 'en');
+  bmBtn.classList.toggle('on', lang === 'bm');
+  document.getElementById('kicker').textContent = t.kicker;
+  document.getElementById('sub').textContent = t.sub;
+  document.getElementById('title').textContent = t.title;
+  document.getElementById('lead').textContent = t.lead;
+  document.getElementById('welcomeTitle').textContent = t.welcomeTitle;
+  document.getElementById('welcomeSub').textContent = t.welcomeSub;
+  document.getElementById('rl').textContent = t.rl;
+  document.getElementById('nl').textContent = t.nl;
+  document.getElementById('il').textContent = t.il;
+  document.getElementById('el').textContent = t.el;
+  document.getElementById('pl').textContent = t.pl;
+  document.getElementById('cl').textContent = t.cl;
+  if (!isSubmitting) submitBtn.textContent = t.submit;
+  document.getElementById('back').textContent = t.back;
+  resetBtn.textContent = t.reset;
+  document.getElementById('studentOption').textContent = t.studentOption;
+  document.getElementById('lecturerOption').textContent = t.lecturerOption;
+  setEye(togglePwBtn, passwordInput);
+  setEye(toggleCpwBtn, confirmPasswordInput);
+  updateIdHint();
+  updateMatch();
+  updateBenefits();
+  updatePasswordRules();
+}
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EYE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = EYE.replace('</svg>', '<path d="M3 3l18 18"/></svg>');
+
+function setEye(btn, input) {
+  btn.innerHTML = input.type === 'password' ? EYE : EYE_OFF;
+}
+
+function updateIdHint() {
+  const student = document.getElementById('role').value === 'student';
+  const bm = lang === 'bm';
+  document.getElementById('il').textContent = student
+    ? (bm ? 'No. Pelajar' : 'Student ID')
+    : (bm ? 'ID Staf' : 'Staff ID');
+  uidInput.placeholder = (bm ? 'cth. ' : 'e.g. ') + (student ? 'S1005' : 'L2005');
+}
+
+function updateMatch() {
+  const box = document.getElementById('matchMsg');
+  const typed = confirmPasswordInput.value;
+  const same = passwordInput.value === typed;
+  box.classList.toggle('ok', same && typed !== '');
+  box.textContent = !typed ? ''
+    : same ? (lang === 'bm' ? '✔ Kata laluan sepadan' : '✔ Passwords match')
+           : (lang === 'bm' ? 'Belum sepadan' : 'Not matching yet');
+}
+
+function updateBenefits() {
+  const list = lang === 'bm'
+    ? ['📅 Tempah slot', '👩‍🏫 Pilih pensyarah anda', '🔎 Jejak permohonan anda']
+    : ['📅 Book a slot', '👩‍🏫 Choose your lecturer', '🔎 Track your request'];
+  list.forEach((text, i) => document.getElementById('b' + (i + 1)).textContent = text);
+}
+
+document.querySelectorAll('input[name="roleChoice"]').forEach((radio) => {
+  radio.addEventListener('change', () => {
+    document.getElementById('role').value = radio.value;
+    clearFieldErrors();
+    setMessage('');
+    updateIdHint();
+  });
+});
+passwordInput.addEventListener('input', updateMatch);
+confirmPasswordInput.addEventListener('input', updateMatch);
+
+function updateModeButton() {
+  const isDark = document.body.classList.contains('dark');
+  modeBtn.textContent = isDark ? '☀️' : '🌓';
+  modeBtn.classList.toggle('selected', isDark);
+  modeBtn.setAttribute('aria-pressed', isDark);
+  modeBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+}
+
+togglePwBtn.addEventListener('click', () => {
+  passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+  updateText();
+});
+
+toggleCpwBtn.addEventListener('click', () => {
+  confirmPasswordInput.type = confirmPasswordInput.type === 'password' ? 'text' : 'password';
+  updateText();
+});
+
+enBtn.addEventListener('click', () => setLanguage('en'));
+bmBtn.addEventListener('click', () => setLanguage('bm'));
+
+modeBtn.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('cb_darkMode', document.body.classList.contains('dark') ? 'true' : 'false');
+  updateModeButton();
+});
+
+resetBtn.addEventListener('click', async () => {
+  const t = T[lang];
+  if (window.DB && DB.isHttp()) {
+    if (!window.confirm(t.resetConfirmHttp)) return;
+    try {
+      await DB.post('api/auth.php', { action: 'logout' });
+      localStorage.removeItem('cb_session');
+      await DB.sync();
+      setMessage(t.resetSync, 'success');
+    } catch {
+      localStorage.removeItem('cb_session');
+      setMessage(t.errServer, 'error');
+    }
+    return;
+  }
+  if (!window.confirm(t.resetConfirm)) return;
+  localStorage.removeItem('cb_users');
+  localStorage.removeItem('cb_slots');
+  localStorage.removeItem('cb_requests');
+  localStorage.removeItem('cb_session');
+  setMessage(t.resetDone, 'success');
+});
+
+[nameInput, uidInput, emailInput, passwordInput, confirmPasswordInput].forEach((el) => {
+  el.addEventListener('input', () => {
+    clearFieldErrors();
+    setMessage('');
+    if (el === passwordInput) updatePasswordRules();
+  });
+});
+
+function triggerElasticFieldBounce(targetInput, text, fieldKey) {
+  setFieldError(fieldKey, targetInput, text);
+  if (reduceMotion) { targetInput.focus(); return; }
+
+  const canvas = document.getElementById('pwScreenBounceCanvas');
+  if (bounceAnimFrame) {
+    cancelAnimationFrame(bounceAnimFrame);
+    bounceAnimFrame = null;
+  }
+
+  const dpr = window.devicePixelRatio || 1;
+  const viewW = window.innerWidth;
+  const viewH = window.innerHeight;
+  canvas.width = Math.round(viewW * dpr);
+  canvas.height = Math.round(viewH * dpr);
+  canvas.style.width = viewW + 'px';
+  canvas.style.height = viewH + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const rect = targetInput.getBoundingClientRect();
+  const count = Math.max(4, Math.min(targetInput.value.length || 5, 14));
+  const startX = rect.left + 18;
+  const endX = rect.left + Math.max(110, rect.width - 54);
+  const stepX = count > 1 ? (endX - startX) / (count - 1) : 0;
+  const centerY = rect.top + rect.height * 0.55;
+  const isDark = document.body.classList.contains('dark');
+
+  const balls = Array.from({ length: count }, (_, i) => {
+    const x0 = startX + i * stepX;
+    const normalizedPos = count > 1 ? (i / (count - 1)) * 2 - 1 : 0;
+    return {
+      x: x0,
+      y: centerY,
+      vx: normalizedPos * (190 + Math.random() * 80),
+      vy: -(440 + Math.random() * 150),
+      baseRadius: 5,
+      alpha: 1,
+      delay: i * 0.025,
+      color: isDark ? '#ffffff' : '#1d4ed8',
+      glow: isDark ? 'rgba(251, 191, 36, 0.55)' : 'rgba(37, 99, 235, 0.35)'
+    };
+  });
+
+  canvas.classList.add('active');
+  const totalDuration = 900;
+  const startTime = performance.now();
+  let lastTime = startTime;
+
+  function step(now) {
+    const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+    const elapsedMs = now - startTime;
+    const overallProgress = Math.min(1, elapsedMs / totalDuration);
+
+    ctx.clearRect(0, 0, viewW, viewH);
+    balls.forEach((b) => {
+      if (elapsedMs / 1000 < b.delay) return;
+      b.vy += 860 * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+
+      const r = b.baseRadius * 1.4;
+      if (b.x - r < 8) { b.x = 8 + r; b.vx = Math.abs(b.vx) * 0.78; }
+      else if (b.x + r > viewW - 8) { b.x = viewW - 8 - r; b.vx = -Math.abs(b.vx) * 0.78; }
+      if (b.y - r < 8) { b.y = 8 + r; b.vy = Math.abs(b.vy) * 0.78; }
+      else if (b.y + r > viewH - 8) { b.y = viewH - 8 - r; b.vy = -Math.abs(b.vy) * 0.78; }
+
+      b.alpha = overallProgress > 0.65 ? Math.max(0, 1 - (overallProgress - 0.65) / 0.35) : 1;
+      if (b.alpha <= 0.01) return;
+
+      ctx.save();
+      ctx.globalAlpha = b.alpha;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.baseRadius, 0, Math.PI * 2);
+      ctx.fillStyle = b.color;
+      ctx.shadowColor = b.glow;
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.restore();
+    });
+
+    if (elapsedMs < totalDuration) {
+      bounceAnimFrame = requestAnimationFrame(step);
+    } else {
+      ctx.clearRect(0, 0, viewW, viewH);
+      canvas.classList.remove('active');
+      targetInput.focus();
+      bounceAnimFrame = null;
+    }
+  }
+
+  bounceAnimFrame = requestAnimationFrame(step);
+}
+
+function playAccountCreatedAnimation(pwLength, onComplete) {
+  if (reduceMotion) {
+    setSubmitState('created');
+    setMessage(T[lang].ok, 'success');
+    setTimeout(onComplete, 800);
+    return;
+  }
+  const canvas = document.getElementById('pwScreenBounceCanvas');
+  const rect = passwordInput.getBoundingClientRect();
+  const btnRect = submitBtn.getBoundingClientRect();
+
+  if (bounceAnimFrame) {
+    cancelAnimationFrame(bounceAnimFrame);
+    bounceAnimFrame = null;
+  }
+
+  const dpr = window.devicePixelRatio || 1;
+  const viewW = window.innerWidth;
+  const viewH = window.innerHeight;
+  canvas.width = Math.round(viewW * dpr);
+  canvas.height = Math.round(viewH * dpr);
+  canvas.style.width = viewW + 'px';
+  canvas.style.height = viewH + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  canvas.classList.add('active');
+
+  const pwWrap = passwordInput.closest('.input-wrap');
+  if (pwWrap) pwWrap.classList.add('bouncing');
+
+  card.classList.add('success-stage');
+  setSubmitState('creating');
+
+  const isDark = document.body.classList.contains('dark');
+  const dotColor = isDark ? '#ffffff' : '#1d4ed8';
+  const dotCount = Math.max(8, Math.min(pwLength || 10, 16));
+
+  const startLeft = rect.left + 16;
+  const startRight = rect.right - 46;
+  const startY = rect.top + rect.height * 0.5;
+  const centerX = (btnRect.left + btnRect.right) * 0.5;
+  const ringCenterY = Math.max(150, btnRect.top - 115);
+  const ringRadius = 56;
+
+  const phaseBounceEnd = 300;
+  const phaseQueueEnd  = 550;
+  const phaseGreenEnd  = 750;
+  const phaseCheckEnd  = 1000;
+
+  let switchedToCreated = false;
+  const startTime = performance.now();
+
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOutBack = (t) => {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+
+  const dots = Array.from({ length: dotCount }, (_, i) => {
+    const u = dotCount > 1 ? i / (dotCount - 1) : 0.5;
+    const startX = startLeft + (startRight - startLeft) * u;
+    const peakY = Math.min(startY, ringCenterY) - 90 - Math.sin(u * Math.PI) * 55;
+    const driftX = startX + (u - 0.5) * 40;
+    const angle = -Math.PI * 0.5 + u * Math.PI * 2 * ((dotCount - 1) / dotCount);
+    const ringX = centerX + Math.cos(angle) * ringRadius;
+    const ringY = ringCenterY + Math.sin(angle) * ringRadius;
+    return { startX, startY, peakY, driftX, ringX, ringY, delay: i * 18 };
+  });
+
+  function step(now) {
+    const elapsed = now - startTime;
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    if (elapsed >= phaseQueueEnd) {
+      const greenT = Math.min(1, (elapsed - phaseQueueEnd) / (phaseGreenEnd - phaseQueueEnd));
+      const easedGreen = easeOutCubic(greenT);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(centerX, ringCenterY, ringRadius, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * easedGreen);
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(34, 197, 94, 0.55)';
+      ctx.shadowBlur = 18;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const dotFade = elapsed < phaseQueueEnd ? 1 : Math.max(0, 1 - (elapsed - phaseQueueEnd) / ((phaseGreenEnd - phaseQueueEnd) * 0.85));
+    if (dotFade > 0.01) {
+      dots.forEach((d) => {
+        const localElapsed = Math.max(0, elapsed - d.delay);
+        let x = d.startX, y = d.startY;
+        if (elapsed < phaseBounceEnd) {
+          const t = Math.min(1, localElapsed / Math.max(1, phaseBounceEnd - d.delay));
+          x = d.startX + (d.driftX - d.startX) * t;
+          y = d.startY + (d.peakY - d.startY) * easeOutBack(t);
+        } else {
+          const t = Math.min(1, (elapsed - phaseBounceEnd) / (phaseQueueEnd - phaseBounceEnd));
+          const q = easeInOutCubic(t);
+          x = d.driftX + (d.ringX - d.driftX) * q;
+          y = d.peakY + (d.ringY - d.peakY) * q;
+        }
+        ctx.save();
+        ctx.globalAlpha = dotFade;
+        ctx.beginPath();
+        ctx.arc(x, y, 5.2, 0, Math.PI * 2);
+        ctx.fillStyle = elapsed >= phaseQueueEnd ? '#22c55e' : dotColor;
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    if (elapsed >= phaseGreenEnd) {
+      if (!switchedToCreated) {
+        switchedToCreated = true;
+        setSubmitState('created');
+        setMessage(T[lang].ok, 'success');
+      }
+      const checkProgress = Math.min(1, (elapsed - phaseGreenEnd) / (phaseCheckEnd - phaseGreenEnd));
+      ctx.save();
+      ctx.globalAlpha = easeOutCubic(Math.min(1, checkProgress * 1.4));
+      ctx.beginPath();
+      ctx.arc(centerX, ringCenterY, ringRadius - 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#22c55e';
+      ctx.fill();
+      ctx.restore();
+
+      const p1 = { x: centerX - 23, y: ringCenterY - 2 };
+      const p2 = { x: centerX - 6,  y: ringCenterY + 15 };
+      const p3 = { x: centerX + 26, y: ringCenterY - 19 };
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      if (checkProgress < 0.45) {
+        const k = checkProgress / 0.45;
+        ctx.lineTo(p1.x + (p2.x - p1.x) * k, p1.y + (p2.y - p1.y) * k);
+      } else {
+        const k = (checkProgress - 0.45) / 0.55;
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p2.x + (p3.x - p2.x) * k, p2.y + (p3.y - p2.y) * k);
+      }
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (elapsed < phaseCheckEnd) {
+      bounceAnimFrame = requestAnimationFrame(step);
+    } else {
+      bounceAnimFrame = null;
+      if (pwWrap) pwWrap.classList.remove('bouncing');
+      if (typeof onComplete === 'function') onComplete();
+    }
+  }
+
+  bounceAnimFrame = requestAnimationFrame(step);
+}
+
+/* Offline fallback only (matches database/seed.sql: 3 users) */
+function ensureDemoUsersSeeded() {
+  if (localStorage.getItem('cb_users')) return;
+  const demoUsers = [
+    { id: 'S1001', password: 'Demo1234!', role: 'student', name: 'Aisyah Rahman', email: 'aisyah@student.uum.edu.my', program: 'BSc Computer Science' },
+    { id: 'L2001', password: 'Demo1234!', role: 'lecturer', name: 'Dr. Aminah Hassan', email: 'aminah@uum.edu.my', dept: 'Software Engineering', office: 'Block C, Room C3-12', subject: 'Data Structures' },
+    { id: 'L2002', password: 'Demo1234!', role: 'lecturer', name: 'Prof. Lim Wei Jie', email: 'limwj@uum.edu.my', dept: 'Data Science', office: 'SOC Room 4.02', subject: 'Database Systems' }
+  ];
+  localStorage.setItem('cb_users', JSON.stringify(demoUsers));
+}
+
+function isValidRoleId(idValue, role) {
+  const expectedPrefix = role === 'student' ? 'S' : 'L';
+  return new RegExp(`^${expectedPrefix}\\d{4}$`, 'i').test(idValue.trim());
+}
+
+function isValidEmail(emailValue) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailValue.trim());
+}
+
+if (!(window.DB && DB.isHttp())) ensureDemoUsersSeeded();
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (isSubmitting) return;
+  if (!(window.DB && DB.isHttp())) ensureDemoUsersSeeded();
+  clearFieldErrors();
+
+  const t = T[lang];
+  const role = String(document.getElementById('role').value || '').trim().toLowerCase();
+  const name = nameInput.value.trim();
+  const id = uidInput.value.trim().toUpperCase();
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  const confirmPassword = confirmPasswordInput.value;
+
+  if (!name) {
+    setFieldError('name', nameInput, t.nameReq);
+    nameInput.focus();
+    return;
+  }
+
+  if (!isValidRoleId(id, role)) {
+    const roleHint = role === 'student'
+      ? (lang === 'bm' ? 'ID Pelajar mesti bermula dengan S atau s diikuti 4 nombor (contoh: S1005).' : 'Student ID must start with S or s followed by 4 digits (e.g., S1005).')
+      : (lang === 'bm' ? 'ID Pensyarah mesti bermula dengan L atau l diikuti 4 nombor (contoh: L2005).' : 'Lecturer ID must start with L or l followed by 4 digits (e.g., L2005).');
+    triggerElasticFieldBounce(uidInput, roleHint, 'uid');
+    return;
+  }
+
+  if (!email || !isValidEmail(email)) {
+    setFieldError('email', emailInput, t.emailReq);
+    emailInput.focus();
+    return;
+  }
+
+  const validPassword =
+    password.length >= 8 &&
+    (password.match(/[0-9]/g) || []).length >= 2 &&
+    /[^A-Za-z0-9\s]/.test(password);
+
+  if (!validPassword) {
+    triggerElasticFieldBounce(passwordInput, t.bad, 'pw');
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    triggerElasticFieldBounce(confirmPasswordInput, t.match, 'cpw');
+    return;
+  }
+
+  if (window.DB && DB.isHttp()) {
+    isSubmitting = true;
+    submitBtn.disabled = true;
+    try {
+      const res = await DB.post('api/auth.php', { action: 'register', id, password, role, name, email });
+      if (!res.ok) {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        const msg = (res.data && res.data.error) || t.used;
+        triggerElasticFieldBounce(uidInput, msg, 'uid');
+        return;
+      }
+      await DB.sync().catch(() => {});
+    } catch {
+      isSubmitting = false;
+      submitBtn.disabled = false;
+      setMessage(t.errServer, 'error');
+      return;
+    }
+  } else {
+    const users = JSON.parse(localStorage.getItem('cb_users') || '[]');
+    if (users.some(user => String(user.id || '').toUpperCase() === id)) {
+      triggerElasticFieldBounce(uidInput, t.used, 'uid');
+      return;
+    }
+    users.push({ id, password, role, name, email });
+    localStorage.setItem('cb_users', JSON.stringify(users));
+    isSubmitting = true;
+  }
+
+  playAccountCreatedAnimation(password.length, () => {
+    window.location.href = 'index.html';
+  });
+});
+
+if (localStorage.getItem('cb_darkMode') === 'true') {
+  document.body.classList.add('dark');
+}
+
+updateModeButton();
+updateText();
+
+// ===== Draggable Cat Assistant =====
+const catWidget = document.getElementById('catWidget');
+const catBtn = document.getElementById('catBtn');
+const catChat = document.getElementById('catChat');
+const catClose = document.getElementById('catClose');
+const catBody = document.getElementById('catBody');
+const catOptions = document.getElementById('catOptions');
+const catTitle = document.getElementById('catTitle');
+const catForm = document.getElementById('catForm');
+const catInput = document.getElementById('catInput');
+
+const CAT_FAQ = {
+  en: {
+    title: '🐾 Mimi Helper',
+    hello: 'Meow! Need help creating your account? Pick a question below:',
+    items: [
+      { q: 'What ID format should I use?', a: 'Students use S + 4 digits (e.g., S1005). Lecturers use L + 4 digits (e.g., L2005).' },
+      { q: 'What are the password rules?', a: 'At least 8 characters, 2 numbers, and 1 symbol (like !, @, or #).' },
+      { q: 'What if my ID is already used?', a: 'That account already exists. Try signing in instead or click "Reset Demo Data" in the top bar.' },
+      { q: 'How do I switch language or theme?', a: 'Use EN / BM or the 🌓 button at the top-right header anytime!' }
+    ]
+  },
+  bm: {
+    title: '🐾 Pembantu Mimi',
+    hello: 'Meow! Perlukan bantuan untuk mendaftar akaun? Pilih soalan di bawah:',
+    items: [
+      { q: 'Apakah format ID yang betul?', a: 'Pelajar guna S + 4 nombor (contoh: S1005). Pensyarah guna L + 4 nombor (contoh: L2005).' },
+      { q: 'Apakah syarat kata laluan?', a: 'Sekurang-kurangnya 8 aksara, 2 nombor, dan 1 simbol (seperti !, @, atau #).' },
+      { q: 'Bagaimana jika ID sudah digunakan?', a: 'Akaun itu sudah wujud. Cuba log masuk atau tekan "Set Semula Data Demo" di atas.' },
+      { q: 'Cara tukar bahasa atau tema?', a: 'Guna butang EN / BM atau ikon 🌓 di bahagian atas kanan.' }
+    ]
+  }
+};
+
+function appendCatMsg(text, sender) {
+  const div = document.createElement('div');
+  div.className = `cat-msg ${sender}`;
+  div.textContent = text;
+  catBody.appendChild(div);
+  catBody.scrollTop = catBody.scrollHeight;
+}
+
+function getCatReply(rawText) {
+  const msg = rawText.toLowerCase();
+  const isBM = lang === 'bm';
+
+  if (/\b(hi|hello|hey|hai|meow|salam|good morning|good afternoon)\b/.test(msg)) {
+    return isBM
+      ? 'Meow! Hai! Tanya saya apa sahaja tentang pendaftaran akaun Consultation Desk. 🐾'
+      : 'Meow! Hello! Ask me anything about creating your Consultation Desk account. 🐾';
+  }
+  if (/\b(password|kata laluan|pw|symbol|simbol|character|aksara)\b/.test(msg)) {
+    return isBM
+      ? 'Kata laluan mesti ada sekurang-kurangnya 8 aksara, 2 nombor, dan 1 simbol (contoh: !, @, #).'
+      : 'Your password needs at least 8 characters, 2 numbers, and 1 symbol (like !, @, or #).';
+  }
+  if (/\b(id|matric|matrik|staff|staf|student|pelajar|lecturer|pensyarah|format)\b/.test(msg)) {
+    return isBM
+      ? 'Pelajar guna S + 4 nombor (contoh: S1005). Pensyarah guna L + 4 nombor (contoh: L2005).'
+      : 'Students use S + 4 digits (e.g., S1005). Lecturers use L + 4 digits (e.g., L2005).';
+  }
+  if (/\b(already|used|exist|wujud|digunakan|duplicate|reset|demo)\b/.test(msg)) {
+    return isBM
+      ? 'Jika ID sudah wujud, cuba log masuk atau tekan butang "Set Semula Data Demo" di bahagian atas kanan.'
+      : 'If that ID is already taken, try signing in or click "Reset Demo Data" in the top-right bar.';
+  }
+  if (/\b(dark|light|theme|tema|gelap|cerah|mode|mod|color|warna)\b/.test(msg)) {
+    return isBM
+      ? 'Tekan ikon 🌓 di bahagian atas kanan untuk tukar mod gelap atau cerah!'
+      : 'Click the 🌓 button in the top-right header to toggle Dark / Light mode!';
+  }
+  if (/\b(lang|bahasa|malay|bm|english|en|tukar|switch)\b/.test(msg)) {
+    return isBM
+      ? 'Tekan butang EN atau BM di bahagian atas kanan untuk tukar bahasa.'
+      : 'Click EN or BM in the top-right header to switch languages anytime!';
+  }
+  if (/\b(email|emel|mail)\b/.test(msg)) {
+    return isBM
+      ? 'Masukkan alamat emel yang sah (contoh: nama@uum.edu.my).'
+      : 'Enter a valid email address (e.g., name@uum.edu.my) so your profile is complete.';
+  }
+  if (/\b(thank|thanks|terima kasih|tq|thx|bye|ok|okay)\b/.test(msg)) {
+    return isBM
+      ? 'Sama-sama! Meow~ Semoga berjaya mendaftar! 🐾'
+      : 'You’re welcome! Meow~ Good luck registering! 🐾';
+  }
+
+  return isBM
+    ? 'Meow? Saya belum faham soalan itu. Cuba tanya tentang ID, kata laluan, emel, bahasa, atau tekan soalan contoh di atas!'
+    : 'Meow? I didn’t quite catch that. Try asking about ID format, password rules, email, theme, or click a quick question above!';
+}
+
+function renderCatChat() {
+  const data = CAT_FAQ[lang] || CAT_FAQ.en;
+  catTitle.textContent = data.title;
+  catInput.placeholder = lang === 'bm' ? 'Tanya Mimi...' : 'Ask Mimi a question...';
+  document.getElementById('catSend').textContent = lang === 'bm' ? 'Hantar' : 'Send';
+  catBody.innerHTML = `<div class="cat-msg bot">${data.hello}</div>`;
+  catOptions.innerHTML = '';
+  data.items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cat-opt';
+    btn.textContent = item.q;
+    btn.addEventListener('click', () => {
+      appendCatMsg(item.q, 'user');
+      setTimeout(() => appendCatMsg(item.a, 'bot'), 250);
+    });
+    catOptions.appendChild(btn);
+  });
+}
+
+catForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = catInput.value.trim();
+  if (!text) return;
+  appendCatMsg(text, 'user');
+  catInput.value = '';
+  setTimeout(() => appendCatMsg(getCatReply(text), 'bot'), 350);
+});
+
+function positionCatChat() {
+  const rect = catWidget.getBoundingClientRect();
+  catChat.classList.toggle('open-down', rect.top < 360);
+  catChat.classList.toggle('open-right', rect.left < 240);
+}
+
+let isDragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+catBtn.addEventListener('pointerdown', (e) => {
+  isDragging = true;
+  moved = false;
+  const rect = catWidget.getBoundingClientRect();
+  origLeft = rect.left;
+  origTop = rect.top;
+  startX = e.clientX;
+  startY = e.clientY;
+  catWidget.style.left = origLeft + 'px';
+  catWidget.style.top = origTop + 'px';
+  catWidget.style.right = 'auto';
+  catWidget.style.bottom = 'auto';
+  catBtn.setPointerCapture(e.pointerId);
+});
+
+catBtn.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  if (Math.hypot(dx, dy) > 5) moved = true;
+  if (!moved) return;
+
+  const maxX = window.innerWidth - catWidget.offsetWidth - 8;
+  const maxY = window.innerHeight - catWidget.offsetHeight - 8;
+  catWidget.style.left = Math.max(8, Math.min(maxX, origLeft + dx)) + 'px';
+  catWidget.style.top = Math.max(8, Math.min(maxY, origTop + dy)) + 'px';
+  if (catChat.classList.contains('open')) positionCatChat();
+});
+
+catBtn.addEventListener('pointerup', (e) => {
+  if (!isDragging) return;
+  isDragging = false;
+  if (catBtn.hasPointerCapture(e.pointerId)) catBtn.releasePointerCapture(e.pointerId);
+  if (!moved) {
+    renderCatChat();
+    catChat.classList.toggle('open');
+    if (catChat.classList.contains('open')) positionCatChat();
+  }
+});
+
+catClose.addEventListener('click', () => {
+  catChat.classList.remove('open');
+});
+
+renderCatChat();
+</script>
+</body>
+</html>
